@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WOW Web Design — 6 Aesthetic Archetypes Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --muted: #5C5B57;
+      --border: rgba(17, 17, 17, 0.12);
+      --accent: #FF3B00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: clamp(1.5rem, 4vw, 4rem);
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2rem;
+      margin-bottom: 3rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+    }
+    .kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(2.5rem, 5vw, 4.25rem);
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      max-width: 46ch;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--ink);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .swatches {
+      display: flex;
+      gap: 6px;
+    }
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+    .brand-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+    }
+    .desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .wow-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.75rem;
+      color: var(--ink);
+    }
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--ink);
+      color: #FFF;
+      transition: background 0.2s ease;
+    }
+    .btn:hover { background: var(--accent); }
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="kicker">WOW-WEB-DESIGN // ARCHETYPE CALIBRATION</div>
+      <h1>Six Anti-Slop Archetypes</h1>
+    </div>
+    <p class="subtitle">
+      Живые эталонные лендинги по каждому из 6 эстетических архетипов скилла. Откройте каждый, проверьте типографику, ритм, палитру и интерактивную WOW-механику, чтобы дать фидбэк и скорректировать эталоны.
+    </p>
+  </header>
+
+  <main class="grid">
+    <article class="card">
+      <div>
+        <div class="card-top">
+          <span>01 / SWISS EDITORIAL</span>
+          <div class="swatches">
+            <span class="swatch" style="background:#F5F3EE"></span>
+            <span class="swatch" style="background:#111111"></span>
+            <span class="swatch" style="background:#FF3B00"></span>
+          </div>
+        </div>
+        <h2>Swiss Editorial / Studio</h2>
+        <div class="brand-tag">ATELIER VERA — Architecture</div>
+        <p class="desc">Журнальная сетка с волосяными линиями, асимметрия 5/7, крупная антиква + моноширинные индексы.</p>
+        <div class="wow-pill">WOW: Clip-path reveals + интерактивный индекс с превью чертежей</div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./01-swiss-editorial/index.html">Открыть лендинг →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="card-top">
+          <span>02 / DARK PRECISION</span>
+          <div class="swatches">
+            <span class="swatch" style="background:#09090B"></span>
+            <span class="swatch" style="background:#13151A"></span>
+            <span class="swatch" style="background:#F59E0B"></span>
+          </div>
+        </div>
+        <h2>Dark Precision Hardware</h2>
+        <div class="brand-tag">ORBITAL // K1 — Edge DSP</div>
+        <p class="desc">Глубокий обсидиан, 1px границы, телеметрия в JetBrains Mono и прецизионная Bento-сетка.</p>
+        <div class="wow-pill">WOW: Живой Canvas-осциллограф + cursor spotlight на карточках</div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./02-dark-precision/index.html">Открыть лендинг →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="card-top">
+          <span>03 / WARM LUXURY</span>
+          <div class="swatches">
+            <span class="swatch" style="background:#F7F4EF"></span>
+            <span class="swatch" style="background:#1C1917"></span>
+            <span class="swatch" style="background:#9A5B3A"></span>
+          </div>
+        </div>
+        <h2>Warm Tactile Luxury</h2>
+        <div class="brand-tag">SOLIS &amp; CLAY — Botanical</div>
+        <p class="desc">Тёплый алебастр, высокий контраст Cormorant Garamond, много воздуха и тактильная SVG-фактура.</p>
+        <div class="wow-pill">WOW: Плавный скролл-ритм + интерактивный селектор формул</div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./03-warm-luxury/index.html">Открыть лендинг →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="card-top">
+          <span>04 / NEO-BRUTALIST</span>
+          <div class="swatches">
+            <span class="swatch" style="background:#F0EFE9"></span>
+            <span class="swatch" style="background:#0A0A0A"></span>
+            <span class="swatch" style="background:#D9FF00"></span>
+          </div>
+        </div>
+        <h2>Neo-Brutalist / Kinetic</h2>
+        <div class="brand-tag">FREQ // 26 — Sound &amp; Code</div>
+        <p class="desc">Жёсткие 2px рамки, 0px–4px радиусы, плакатная типографика Syne и кислотные акценты.</p>
+        <div class="wow-pill">WOW: Кинетический marquee + фильтр лайнапа с инверсией и 3D-бейджем</div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./04-neo-brutalist/index.html">Открыть лендинг →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="card-top">
+          <span>05 / CRISP CIVIC</span>
+          <div class="swatches">
+            <span class="swatch" style="background:#FFFFFF"></span>
+            <span class="swatch" style="background:#0F172A"></span>
+            <span class="swatch" style="background:#2563EB"></span>
+          </div>
+        </div>
+        <h2>Crisp Civic / Modern Trust</h2>
+        <div class="brand-tag">VERDANT TREASURY — B2B FX</div>
+        <p class="desc">Чистый белый, глубокий сланец, кобальтовый акцент, структурная ясность уровня Stripe/Wise.</p>
+        <div class="wow-pill">WOW: Живой калькулятор FX-экономии + анимированный SVG-пайплайн</div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./05-crisp-civic/index.html">Открыть лендинг →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div>
+        <div class="card-top">
+          <span>06 / ATMOSPHERIC SPATIAL</span>
+          <div class="swatches">
+            <span class="swatch" style="background:#030305"></span>
+            <span class="swatch" style="background:#E4E4E7"></span>
+            <span class="swatch" style="background:#38BDF8"></span>
+          </div>
+        </div>
+        <h2>Atmospheric Spatial Minimal</h2>
+        <div class="brand-tag">AETHER PERCEPTION — LiDAR</div>
+        <p class="desc">Космический вакуум, монументальный hero, сдержанный frost-glass и широкий нео-гротеск.</p>
+        <div class="wow-pill">WOW: 60fps 3D Canvas point-cloud реагирующий на курсор + слои сенсора</div>
+      </div>
+      <div class="actions">
+        <a class="btn" href="./06-atmospheric-spatial/index.html">Открыть лендинг →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <span>wow-web-design skill showcase</span>
+    <span>6 / 6 Archetypes Ready for Visual Calibration</span>
+  </footer>
+</body>
+</html>

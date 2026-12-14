@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verdant Treasury — Multi-Currency Cross-Border Settlement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      /* 60-30-10 Crisp Civic Palette */
+      --bg-primary: #ffffff;
+      --bg-secondary: #f4f6f9;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-tint: rgba(37, 99, 235, 0.08);
+      --accent-border: rgba(37, 99, 235, 0.24);
+      --positive: #059669;
+
+      /* Hairline Borders */
+      --border-hairline: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+
+      /* Typography */
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+      /* Radii & Spacing */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --container-max: 1240px;
+      --section-pad: clamp(4rem, 8.5vw, 7.5rem);
+
+      /* Transitions */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--bg-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: clamp(1.125rem, 4vw, 2.5rem);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ===========================
+       HEADER & NAVIGATION
+    =========================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 1rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+
+    .back-hub {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out), background 0.2s var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .back-hub:hover {
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+      background: var(--bg-primary);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 1.15rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.18s var(--ease-out), border-color 0.18s var(--ease-out), transform 0.18s var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-primary);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-secondary);
+    }
+
+    .btn-lg {
+      padding: 0.85rem 1.45rem;
+      font-size: 0.9375rem;
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink-primary);
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-primary);
+      padding: 1rem clamp(1.125rem, 4vw, 2.5rem) 1.25rem;
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-drawer nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .mobile-drawer nav a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 0.35rem 0;
+    }
+
+    @media (max-width: 960px) {
+      .nav-links,
+      .header-actions .btn-secondary {
+        display: none;
+      }
+      .mobile-toggle {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .header-actions .btn-primary {
+        display: none;
+      }
+      .nav-left {
+        gap: 0.45rem;
+        min-width: 0;
+      }
+      .brand {
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+      .brand span {
+        font-size: 0.82rem;
+      }
+      .back-hub {
+        padding: 0.22rem 0.42rem;
+        font-size: 0.65rem;
+        white-space: nowrap;
+      }
+      .mobile-toggle {
+        flex-shrink: 0;
+      }
+    }
+
+    /* ===========================
+       HERO SECTION (5/7 SPLIT)
+    =========================== */
+    .hero {
+      padding-block: clamp(3rem, 6.5vw, 5.5rem) clamp(3.5rem, 7.5vw, 6.25rem);
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-primary);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+      gap: clamp(2.25rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 4.6vw, 3.85rem);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      color: var(--ink-primary);
+      margin-bottom: 1.35rem;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.025rem, 1.35vw, 1.175rem);
+      line-height: 1.62;
+      color: var(--ink-secondary);
+      max-width: 52ch;
+      margin-bottom: 2rem;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.875rem;
+      margin-bottom: 2.75rem;
+    }
+
+    .hero-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 1.5rem;
+      gap: 1.25rem;
+    }
+
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .spec-val {
+      font-family: var(--font-mono);
+      font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .spec-label {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .hero-specs {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .spec-item {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-hairline);
+        padding-bottom: 0.75rem;
+        gap: 1rem;
+      }
+      .spec-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      .spec-label {
+        text-align: right;
+      }
+    }
+
+    /* ===========================
+       LIVE FX & SETTLEMENT CALCULATOR
+    =========================== */
+    .calc-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.25rem, 3vw, 1.85rem);
+    }
+
+    .calc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .calc-title {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .rate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      background: var(--bg-primary);
+      border: 1px solid var(--border-hairline);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .rate-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--positive);
+    }
+
+    .calc-field-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      transition: border-color 0.18s ease;
+    }
+
+    .calc-field-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-secondary);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.is-active {
+      border-color: var(--accent-border);
+      background: var(--accent-tint);
+      color: var(--accent);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .amount-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+      outline: none;
+    }
+
+    .amount-output {
+      font-family: var(--font-mono);
+      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .currency-select {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .calc-timeline {
+      position: relative;
+      margin-block: 0.65rem;
+      padding-left: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .calc-timeline::before {
+      content: "";
+      position: absolute;
+      left: 0.42rem;
+      top: 0.35rem;
+      bottom: 0.35rem;
+      width: 1px;
+      background: var(--border-strong);
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      position: relative;
+    }
+
+    .timeline-row::before {
+      content: "";
+      position: absolute;
+      left: -1.14rem;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--bg-primary);
+      border: 1.5px solid var(--ink-muted);
+    }
+
+    .timeline-row.is-accent::before {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .timeline-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .swap-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .swap-btn:hover {
+      background: rgba(37, 99, 235, 0.14);
+    }
+
+    .savings-banner {
+      margin-top: 1rem;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+    }
+
+    .savings-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .savings-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .savings-amount {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--positive);
+    }
+
+    .savings-bar-track {
+      height: 6px;
+      background: var(--bg-secondary);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+
+    .savings-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      width: 94%;
+      transition: width 0.35s var(--ease-out);
+    }
+
+    .savings-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* ===========================
+       SECTIONS & EDITORIAL TYPOGRAPHY
+    =========================== */
+    .section {
+      padding-block: var(--section-pad);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section--tint {
+      background: var(--bg-secondary);
+    }
+
+    .section-title {
+      font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      color: var(--ink-primary);
+      margin-bottom: 0.95rem;
+    }
+
+    .section-lead {
+      font-size: clamp(0.985rem, 1.25vw, 1.085rem);
+      color: var(--ink-secondary);
+      max-width: 58ch;
+      line-height: 1.62;
+    }
+
+    /* ===========================
+       CLEARING RAIL STEPPER (NO CRUDE SVG)
+    =========================== */
+    .rail-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 2.25rem;
+      flex-wrap: wrap;
+    }
+
+    .rail-tabs {
+      display: inline-flex;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 0.25rem;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+
+    .rail-tab {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.45rem 0.8rem;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .rail-tab.is-active {
+      background: var(--ink-primary);
+      color: #ffffff;
+    }
+
+    .rail-surface {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .rail-stages {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .rail-stage-btn {
+      text-align: left;
+      background: var(--bg-primary);
+      border: none;
+      border-right: 1px solid var(--border-hairline);
+      padding: 1.35rem 1.35rem 1.25rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      position: relative;
+      transition: background-color 0.18s ease;
+    }
+
+    .rail-stage-btn:last-child {
+      border-right: none;
+    }
+
+    .rail-stage-btn:hover {
+      background: #f8fafc;
+    }
+
+    .rail-stage-btn.is-selected {
+      background: #f8faff;
+    }
+
+    .rail-stage-btn.is-selected::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: var(--accent);
+    }
+
+    .stage-title {
+      font-size: 0.975rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .stage-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .stage-timing {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      margin-top: 0.35rem;
+    }
+
+    .rail-stage-btn:last-child .stage-timing {
+      color: var(--positive);
+    }
+
+    .rail-inspector {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 1.5rem 1.35rem;
+      gap: 1.35rem;
+    }
+
+    .inspector-cell {
+      padding-right: 0.75rem;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .inspector-cell:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .inspector-k {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .inspector-v {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .inspector-sub {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 880px) {
+      .rail-stages,
+      .rail-inspector {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .rail-stage-btn:nth-child(2) {
+        border-right: none;
+      }
+      .rail-stage-btn:nth-child(1),
+      .rail-stage-btn:nth-child(2) {
+        border-bottom: 1px solid var(--border-hairline);
+      }
+      .inspector-cell:nth-child(2) {
+        border-right: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .rail-stages,
+      .rail-inspector {
+        grid-template-columns: 1fr;
+      }
+      .rail-stage-btn {
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+      .rail-stage-btn:last-child {
+        border-bottom: none;
+      }
+      .inspector-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+        padding-bottom: 0.85rem;
+        padding-right: 0;
+      }
+      .inspector-cell:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+    }
+
+    /* ===========================
+       OPEN 2-COLUMN EDITORIAL ARCHITECTURE + PHOTO
+    =========================== */
+    .editorial-split {
+      display: grid;
+      grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+      gap: clamp(2.25rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .editorial-media {
+      margin-top: 2rem;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      aspect-ratio: 4 / 3;
+      background: var(--bg-secondary);
+    }
+
+    .editorial-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .prose-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.5rem, 3vw, 2.5rem);
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 2rem;
+    }
+
+    .prose-block h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .prose-block p {
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    .prose-meta {
+      margin-top: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 920px) {
+      .editorial-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .prose-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===========================
+       ONE CLEAN COMPARISON TABLE
+    =========================== */
+    .table-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .tier-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-primary);
+      padding: 0.25rem;
+      gap: 0.25rem;
+    }
+
+    .tier-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tier-btn.is-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .table-wrap {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+    }
+
+    table.comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      text-align: left;
+    }
+
+    .comp-table th,
+    .comp-table td {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 0.9rem;
+    }
+
+    .comp-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .comp-table thead th {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      background: var(--bg-secondary);
+    }
+
+    .comp-table th.col-verdant,
+    .comp-table td.col-verdant {
+      background: rgba(37, 99, 235, 0.035);
+      border-left: 1px solid var(--accent-border);
+      border-right: 1px solid var(--accent-border);
+    }
+
+    .comp-table thead th.col-verdant {
+      color: var(--accent);
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .comp-feature {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .comp-sub {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-top: 0.15rem;
+    }
+
+    .val-strong {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .val-positive {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--positive);
+    }
+
+    /* ===========================
+       OPEN CORRIDOR INDEX (NO CARD SPAM)
+    =========================== */
+    .corridor-list {
+      margin-top: 2.25rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .corridor-row {
+      padding: 1.25rem 1.25rem 1.25rem 0;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .corridor-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-right: 1rem;
+    }
+
+    .corridor-pair {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .corridor-rail {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .corridor-stats {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 900px) {
+      .corridor-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .corridor-list {
+        grid-template-columns: 1fr;
+      }
+      .corridor-row {
+        padding-right: 0;
+      }
+      .corridor-head {
+        padding-right: 0;
+      }
+    }
+
+    /* ===========================
+       CLOSING CIVIC CTA & FOOTER
+    =========================== */
+    .cta-band {
+      background: var(--ink-primary);
+      color: #ffffff;
+      padding-block: clamp(3.5rem, 7vw, 6rem);
+    }
+
+    .cta-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: center;
+    }
+
+    .cta-title {
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.85rem;
+    }
+
+    .cta-lead {
+      color: #cbd5e1;
+      font-size: 1rem;
+      max-width: 48ch;
+      line-height: 1.6;
+    }
+
+    .sandbox-form {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-row label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .form-input {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      color: #ffffff;
+      font-size: 0.9rem;
+    }
+
+    .form-input::placeholder {
+      color: #64748b;
+    }
+
+    .form-status {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #34d399;
+      display: none;
+      padding-top: 0.25rem;
+    }
+
+    .form-status.is-visible {
+      display: block;
+    }
+
+    @media (max-width: 860px) {
+      .cta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .site-footer {
+      background: var(--bg-primary);
+      border-top: 1px solid var(--border-hairline);
+      padding-block: 2rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink-primary);
+    }
+
+    /* ===========================
+       REDUCED MOTION SUPPORT
+    =========================== */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .savings-bar-fill,
+      .btn,
+      .rail-stage-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="../index.html" class="back-hub" aria-label="Back to All Archetypes">
+          <span aria-hidden="true">&larr;</span> All Archetypes
+        </a>
+        <a href="#" class="brand">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="6" fill="#0F172A" />
+            <path d="M7 9.5H15.5L12 18.5H7V9.5Z" fill="#2563EB" />
+            <path d="M16.5 9.5H21L17.5 18.5H13L16.5 9.5Z" fill="#FFFFFF" />
+          </svg>
+          <span>VERDANT TREASURY</span>
+        </a>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#settlement">Settlement Rail</a>
+        <a href="#liquidity">Architecture</a>
+        <a href="#comparison">Cost Index</a>
+        <a href="#corridors">Corridors</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#comparison" class="btn btn-secondary">Fee Schedule</a>
+        <a href="#sandbox" class="btn btn-primary">Open Sandbox</a>
+        <button
+          class="mobile-toggle"
+          id="mobileToggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobileDrawer"
+          aria-label="Toggle navigation"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <nav aria-label="Mobile Navigation">
+        <a href="#settlement">Settlement Rail</a>
+        <a href="#liquidity">Architecture</a>
+        <a href="#comparison">Cost Index</a>
+        <a href="#corridors">Corridors</a>
+        <a href="#sandbox">Open Sandbox</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO WITH LIVE FX & SETTLEMENT CALCULATOR -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1 class="hero-title">Settle global liquidity at mid-market speed.</h1>
+          <p class="hero-lead">
+            Verdant Treasury gives finance teams direct access to local clearing rails across 38
+            currencies. Lock institutional FX spreads, eliminate correspondent lifting fees, and
+            reconcile every wire to your ERP in real time.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#sandbox" class="btn btn-primary btn-lg">Open Treasury Sandbox</a>
+            <a href="#settlement" class="btn btn-secondary btn-lg">Inspect Payment Rail</a>
+          </div>
+
+          <div class="hero-specs">
+            <div class="spec-item">
+              <span class="spec-val">0.04%</span>
+              <span class="spec-label">Flat institutional FX spread over mid-market</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-val">T+0</span>
+              <span class="spec-label">Same-day local clearing across major corridors</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-val">ISO 20022</span>
+              <span class="spec-label">Structured remittance &amp; NetSuite/SAP sync</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="calc-panel" aria-label="Live Cross-Border Settlement Calculator">
+          <div class="calc-header">
+            <span class="calc-title">Settlement &amp; FX Cost Calculator</span>
+            <span class="rate-pill" id="liveRatePill">
+              <span class="rate-dot" aria-hidden="true"></span>
+              <span id="liveRateText">1 USD = 0.9214 EUR</span>
+            </span>
+          </div>
+
+          <div class="calc-field-box">
+            <div class="field-top">
+              <label class="field-label" for="sendAmount">Treasury Sends</label>
+              <div class="preset-row" aria-label="Quick amount presets">
+                <button type="button" class="preset-btn" data-amount="50000">$50K</button>
+                <button type="button" class="preset-btn is-active" data-amount="250000">$250K</button>
+                <button type="button" class="preset-btn" data-amount="1000000">$1M</button>
+                <button type="button" class="preset-btn" data-amount="5000000">$5M</button>
+              </div>
+            </div>
+            <div class="input-row">
+              <input
+                id="sendAmount"
+                class="amount-input"
+                type="text"
+                inputmode="decimal"
+                value="250,000"
+                aria-label="Send amount"
+              />
+              <select id="fromCurrency" class="currency-select" aria-label="Source currency">
+                <option value="USD" selected>USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="SGD">SGD</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="calc-timeline">
+            <div class="timeline-row">
+              <span>Verdant FX Spread (0.04% + $12 wire)</span>
+              <span class="mono" id="verdantFeeVal">-$112.00</span>
+            </div>
+            <div class="timeline-row is-accent">
+              <div class="timeline-actions">
+                <span>Settlement Rail: <strong id="railNameText">SEPA Instant</strong></span>
+                <button type="button" class="swap-btn" id="swapBtn" title="Swap currencies">
+                  &#8645; Swap
+                </button>
+              </div>
+              <span class="mono" id="etaText">~12 mins</span>
+            </div>
+            <div class="timeline-row">
+              <span>Net Converted Principal</span>
+              <span class="mono" id="netConvertedVal">$249,888.00</span>
+            </div>
+          </div>
+
+          <div class="calc-field-box">
+            <div class="field-top">
+              <span class="field-label">Beneficiary Receives</span>
+              <span class="mono" style="font-size: 0.72rem; color: var(--ink-muted);" id="corridorTag">
+                T+0 Guaranteed
+              </span>
+            </div>
+            <div class="input-row">
+              <div class="amount-output" id="receiveAmount">230,246.80</div>
+              <select id="toCurrency" class="currency-select" aria-label="Destination currency">
+                <option value="EUR" selected>EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="JPY">JPY</option>
+                <option value="SGD">SGD</option>
+                <option value="CHF">CHF</option>
+                <option value="AUD">AUD</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="savings-banner">
+            <div class="savings-top">
+              <span class="savings-label">Net Savings vs. Correspondent Bank (2.15% + $45)</span>
+              <span class="savings-amount" id="savingsAmount">+$5,308.00</span>
+            </div>
+            <div class="savings-bar-track" aria-hidden="true">
+              <div class="savings-bar-fill" id="savingsBar"></div>
+            </div>
+            <div class="savings-meta">
+              <span id="bankFeeMeta">Legacy Bank Cost: $5,420.00</span>
+              <span id="verdantFeeMeta">Verdant Total: $112.00</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CLEARING RAIL INSPECTOR -->
+    <section class="section section--tint" id="settlement">
+      <div class="container">
+        <div class="rail-header-row">
+          <div>
+            <h2 class="section-title">Direct local rails, zero correspondent hops.</h2>
+            <p class="section-lead">
+              Traditional SWIFT wires bounce through two to four intermediary banks, losing basis
+              points and visibility at each hop. Select a corridor and inspect any stage below to
+              see how Verdant routes liquidity directly.
+            </p>
+          </div>
+          <div class="rail-tabs" role="tablist" aria-label="Settlement rail presets">
+            <button type="button" class="rail-tab is-active" data-rail="sepa" role="tab" aria-selected="true">
+              USD &rarr; EUR (SEPA)
+            </button>
+            <button type="button" class="rail-tab" data-rail="fps" role="tab" aria-selected="false">
+              USD &rarr; GBP (FPS)
+            </button>
+            <button type="button" class="rail-tab" data-rail="fast" role="tab" aria-selected="false">
+              EUR &rarr; SGD (FAST)
+            </button>
+          </div>
+        </div>
+
+        <div class="rail-surface">
+          <div class="rail-stages" role="tablist" aria-label="Settlement stages">
+            <button type="button" class="rail-stage-btn is-selected" data-node="0" role="tab" aria-selected="true">
+              <span class="stage-title">Operating Account</span>
+              <span class="stage-sub" id="node1Sub">FedNow / ACH Debit</span>
+              <span class="stage-timing">T+0 00:00s</span>
+            </button>
+            <button type="button" class="rail-stage-btn" data-node="1" role="tab" aria-selected="false">
+              <span class="stage-title">Liquidity Engine</span>
+              <span class="stage-sub" id="node2Sub">0.04% Spot Spread</span>
+              <span class="stage-timing">Rate Guaranteed</span>
+            </button>
+            <button type="button" class="rail-stage-btn" data-node="2" role="tab" aria-selected="false">
+              <span class="stage-title" id="node3Title">SEPA Instant Rail</span>
+              <span class="stage-sub" id="node3Sub">Direct Member Node</span>
+              <span class="stage-timing">Zero Lifting Fee</span>
+            </button>
+            <button type="button" class="rail-stage-btn" data-node="3" role="tab" aria-selected="false">
+              <span class="stage-title">Beneficiary Bank</span>
+              <span class="stage-sub" id="node4Sub">ISO 20022 Credit</span>
+              <span class="stage-timing" id="node4Time">Settled ~12m</span>
+            </button>
+          </div>
+
+          <div class="rail-inspector" id="railInspector">
+            <div class="inspector-cell">
+              <div class="inspector-k">Selected Stage</div>
+              <div class="inspector-v" id="inspStage">Operating Account</div>
+              <div class="inspector-sub" id="inspStageDesc">
+                Automated treasury sweep or API-triggered payout from your segregated USD pool.
+              </div>
+            </div>
+            <div class="inspector-cell">
+              <div class="inspector-k">Clearing Protocol</div>
+              <div class="inspector-v" id="inspProto">FedNow / Same-Day ACH</div>
+              <div class="inspector-sub" id="inspProtoDesc">
+                Pre-funded local liquidity eliminates T+2 correspondent settlement lag.
+              </div>
+            </div>
+            <div class="inspector-cell">
+              <div class="inspector-k">Compliance &amp; Audit</div>
+              <div class="inspector-v" id="inspComp">OFAC + Sanctions Screen</div>
+              <div class="inspector-sub" id="inspCompDesc">
+                Sub-second AML screening prior to FX execution with immutable audit logs.
+              </div>
+            </div>
+            <div class="inspector-cell">
+              <div class="inspector-k">ERP Reconciliation</div>
+              <div class="inspector-v" id="inspErp">NetSuite / SAP Webhook</div>
+              <div class="inspector-sub" id="inspErpDesc">
+                Real-time ledger entry with exact mid-market rate, fee, and UETR reference.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPEN 2-COLUMN EDITORIAL ARCHITECTURE -->
+    <section class="section" id="liquidity">
+      <div class="container editorial-split">
+        <div>
+          <h2 class="section-title">Built for controllers, auditors, and global CFOs.</h2>
+          <p class="section-lead">
+            Centralize multi-entity cash visibility without opening local subsidiaries in every
+            jurisdiction. Every account is ring-fenced at Tier-1 custodian banks with dual-control
+            approval policies.
+          </p>
+          <div class="editorial-media">
+            <img
+              src="../assets/swiss-arch.jpg"
+              alt="Clean geometric concrete facade representing institutional treasury architecture"
+            />
+          </div>
+        </div>
+
+        <div class="prose-columns">
+          <div class="prose-block">
+            <h3>Automated Cash Sweeping</h3>
+            <p>
+              Define target balance thresholds across regional entities. Surplus EUR, GBP, or SGD
+              balances automatically sweep into your primary treasury hub at end-of-day without
+              manual wire initiation.
+            </p>
+            <div class="prose-meta">Balance-triggered &amp; scheduled rules</div>
+          </div>
+
+          <div class="prose-block">
+            <h3>Programmable FX Locks</h3>
+            <p>
+              Protect quarterly gross margins with 24-hour rate locks or automated limit orders
+              executed directly against institutional interbank liquidity pools.
+            </p>
+            <div class="prose-meta">0.04% fixed spread, zero hidden markup</div>
+          </div>
+
+          <div class="prose-block">
+            <h3>ISO 20022 Reconciliation</h3>
+            <p>
+              Every inbound and outbound settlement carries structured remittance metadata,
+              matching invoices in NetSuite, SAP S/4HANA, and Workday automatically.
+            </p>
+            <div class="prose-meta">pacs.008 / camt.053 &amp; REST webhooks</div>
+          </div>
+
+          <div class="prose-block">
+            <h3>Segregated Tier-1 Custody</h3>
+            <p>
+              Client funds are held in safeguarded, bankruptcy-remote accounts at regulated G-SIB
+              banking partners—never commingled with corporate operating capital.
+            </p>
+            <div class="prose-meta">SOC 2 Type II &amp; hardware-key approvals</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONE CLEAN COMPARISON TABLE -->
+    <section class="section section--tint" id="comparison">
+      <div class="container">
+        <div class="table-top">
+          <div>
+            <h2 class="section-title">Transparent institutional economics.</h2>
+            <p class="section-lead">
+              Compare Verdant Treasury against legacy correspondent banking and retail FX brokers
+              across spread, settlement speed, and reconciliation overhead.
+            </p>
+          </div>
+          <div class="tier-toggle" role="group" aria-label="Annual FX volume tier">
+            <button type="button" class="tier-btn is-active" data-tier="growth">
+              $2M–$10M / yr
+            </button>
+            <button type="button" class="tier-btn" data-tier="enterprise">
+              $25M+ / yr
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Treasury Dimension</th>
+                <th class="col-verdant">Verdant Treasury</th>
+                <th>Legacy Bank (SWIFT)</th>
+                <th>Retail FX Broker</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="comp-feature">FX Spread Over Mid-Market</span>
+                  <span class="comp-sub">Effective basis points on G10 corridors</span>
+                </td>
+                <td class="col-verdant val-positive" id="compSpread">0.04% (4 bps)</td>
+                <td class="mono">1.80% – 2.50%</td>
+                <td class="mono">0.45% – 0.85%</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="comp-feature">Wire &amp; Lifting Fees</span>
+                  <span class="comp-sub">Originating + intermediary deductions</span>
+                </td>
+                <td class="col-verdant val-strong" id="compWire">$12 flat / $0 lifting</td>
+                <td class="mono">$35 – $65 + $25 lifting</td>
+                <td class="mono">$15 – $30</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="comp-feature">Settlement Latency</span>
+                  <span class="comp-sub">Time from approval to beneficiary credit</span>
+                </td>
+                <td class="col-verdant val-strong">~12 mins (T+0)</td>
+                <td>2 – 4 business days</td>
+                <td>1 – 2 business days</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="comp-feature">Cut-Off Windows</span>
+                  <span class="comp-sub">Execution availability</span>
+                </td>
+                <td class="col-verdant val-strong">24/7 Local Rails</td>
+                <td>16:00 local bank cut-off</td>
+                <td>Market hours only</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="comp-feature">ERP &amp; Audit Sync</span>
+                  <span class="comp-sub">Automated ledger &amp; UETR tracking</span>
+                </td>
+                <td class="col-verdant val-strong">Native NetSuite / SAP</td>
+                <td>Manual MT940 CSV</td>
+                <td>Basic CSV export</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="comp-feature">Estimated Annual FX Drag</span>
+                  <span class="comp-sub" id="compDragSub">On $5M annual cross-border volume</span>
+                </td>
+                <td class="col-verdant val-positive" id="compDragVerdant">$2,600 / yr</td>
+                <td class="mono" id="compDragBank">$107,500 / yr</td>
+                <td class="mono" id="compDragBroker">$32,500 / yr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPEN CORRIDOR INDEX -->
+    <section class="section" id="corridors">
+      <div class="container">
+        <h2 class="section-title">38 currencies, local settlement finality.</h2>
+        <p class="section-lead">
+          Each corridor routes through direct clearing partnerships with predictable cut-off times
+          and full principal delivery.
+        </p>
+
+        <div class="corridor-list">
+          <div class="corridor-row">
+            <div class="corridor-head">
+              <span class="corridor-pair">USD &rarr; EUR</span>
+              <span class="corridor-rail">SEPA Instant</span>
+            </div>
+            <div class="corridor-stats">0.04% spread &middot; ~12 min</div>
+          </div>
+
+          <div class="corridor-row">
+            <div class="corridor-head">
+              <span class="corridor-pair">USD &rarr; GBP</span>
+              <span class="corridor-rail">Faster Payments</span>
+            </div>
+            <div class="corridor-stats">0.04% spread &middot; ~8 min</div>
+          </div>
+
+          <div class="corridor-row">
+            <div class="corridor-head">
+              <span class="corridor-pair">EUR &rarr; SGD</span>
+              <span class="corridor-rail">FAST Rail</span>
+            </div>
+            <div class="corridor-stats">0.05% spread &middot; ~15 min</div>
+          </div>
+
+          <div class="corridor-row">
+            <div class="corridor-head">
+              <span class="corridor-pair">USD &rarr; JPY</span>
+              <span class="corridor-rail">Zengin System</span>
+            </div>
+            <div class="corridor-stats">0.06% spread &middot; Same-day T+0</div>
+          </div>
+
+          <div class="corridor-row">
+            <div class="corridor-head">
+              <span class="corridor-pair">USD &rarr; CHF</span>
+              <span class="corridor-rail">SIC Instant</span>
+            </div>
+            <div class="corridor-stats">0.04% spread &middot; ~10 min</div>
+          </div>
+
+          <div class="corridor-row">
+            <div class="corridor-head">
+              <span class="corridor-pair">EUR &rarr; AUD</span>
+              <span class="corridor-rail">NPP / Osko</span>
+            </div>
+            <div class="corridor-stats">0.05% spread &middot; ~18 min</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING CIVIC CTA BAND -->
+    <section class="cta-band" id="sandbox">
+      <div class="container cta-grid">
+        <div>
+          <h2 class="cta-title">Model your corridors in a live treasury sandbox.</h2>
+          <p class="cta-lead">
+            Provision test IBANs, simulate multi-currency payouts via REST API, and export a
+            custom fee benchmark for your audit committee in under 15 minutes.
+          </p>
+        </div>
+
+        <form class="sandbox-form" id="sandboxForm">
+          <div class="form-row">
+            <label for="workEmail">Corporate Email</label>
+            <input
+              id="workEmail"
+              class="form-input"
+              type="email"
+              required
+              placeholder="cfo@company.com"
+            />
+          </div>
+          <div class="form-row">
+            <label for="monthlyVolume">Estimated Monthly Cross-Border Volume</label>
+            <select id="monthlyVolume" class="form-input">
+              <option value="$250K – $1M">$250K – $1M / month</option>
+              <option value="$1M – $5M" selected>$1M – $5M / month</option>
+              <option value="$5M – $25M">$5M – $25M / month</option>
+              <option value="$25M+">$25M+ / month</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+            Provision Sandbox Credentials
+          </button>
+          <div class="form-status" id="formStatus" role="status"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>VERDANT TREASURY</strong> &mdash; Cross-Border Settlement &amp; Liquidity Platform
+      </div>
+      <div class="footer-links">
+        <a href="#settlement">Settlement Rail</a>
+        <a href="#comparison">Cost Index</a>
+        <a href="../index.html">&larr; All Archetypes</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const mobileToggle = document.getElementById("mobileToggle");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+      if (mobileToggle && mobileDrawer) {
+        mobileToggle.addEventListener("click", () => {
+          const isOpen = mobileDrawer.classList.toggle("is-open");
+          mobileToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+        mobileDrawer.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => {
+            mobileDrawer.classList.remove("is-open");
+            mobileToggle.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
+
+      // ==========================================
+      // 1. LIVE FX & SETTLEMENT CALCULATOR
+      // ==========================================
+      const usdRates = {
+        USD: 1.0,
+        EUR: 0.9214,
+        GBP: 0.7885,
+        JPY: 151.42,
+        SGD: 1.3418,
+        CHF: 0.8842,
+        AUD: 1.5265
+      };
+
+      const currencySymbols = {
+        USD: "$",
+        EUR: "€",
+        GBP: "£",
+        JPY: "¥",
+        SGD: "S$",
+        CHF: "CHF ",
+        AUD: "A$"
+      };
+
+      const corridorMeta = {
+        EUR: { rail: "SEPA Instant", eta: "~12 mins", tag: "T+0 Guaranteed" },
+        GBP: { rail: "Faster Payments", eta: "~8 mins", tag: "T+0 Guaranteed" },
+        JPY: { rail: "Zengin System", eta: "Same-day T+0", tag: "Local Clearing" },
+        SGD: { rail: "FAST Rail", eta: "~15 mins", tag: "T+0 Guaranteed" },
+        CHF: { rail: "SIC Instant", eta: "~10 mins", tag: "T+0 Guaranteed" },
+        AUD: { rail: "NPP / Osko", eta: "~18 mins", tag: "T+0 Guaranteed" },
+        USD: { rail: "FedNow", eta: "~6 mins", tag: "T+0 Guaranteed" }
+      };
+
+      const sendAmountEl = document.getElementById("sendAmount");
+      const fromSelect = document.getElementById("fromCurrency");
+      const toSelect = document.getElementById("toCurrency");
+      const swapBtn = document.getElementById("swapBtn");
+      const presetBtns = document.querySelectorAll(".preset-btn");
+
+      const liveRateText = document.getElementById("liveRateText");
+      const verdantFeeVal = document.getElementById("verdantFeeVal");
+      const railNameText = document.getElementById("railNameText");
+      const etaText = document.getElementById("etaText");
+      const netConvertedVal = document.getElementById("netConvertedVal");
+      const receiveAmount = document.getElementById("receiveAmount");
+      const corridorTag = document.getElementById("corridorTag");
+      const savingsAmount = document.getElementById("savingsAmount");
+      const savingsBar = document.getElementById("savingsBar");
+      const bankFeeMeta = document.getElementById("bankFeeMeta");
+      const verdantFeeMeta = document.getElementById("verdantFeeMeta");
+
+      function parseAmount(raw) {
+        const cleaned = String(raw).replace(/[^0-9.]/g, "");
+        const num = parseFloat(cleaned);
+        return Number.isFinite(num) && num >= 0 ? num : 0;
+      }
+
+      function formatMoney(val, currency, decimals = 2) {
+        const sym = currencySymbols[currency] || "";
+        return (
+          sym +
+          val.toLocaleString("en-US", {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+          })
+        );
+      }
+
+      function updateCalculator() {
+        const from = fromSelect.value;
+        let to = toSelect.value;
+
+        if (from === to) {
+          to = from === "USD" ? "EUR" : "USD";
+          toSelect.value = to;
+        }
+
+        const amount = parseAmount(sendAmountEl.value);
+        const midRate = usdRates[to] / usdRates[from];
+
+        const fixedWireInFrom = 12 * usdRates[from];
+        const verdantFee = amount > 0 ? amount * 0.0004 + fixedWireInFrom : 0;
+        const netPrincipal = Math.max(0, amount - verdantFee);
+        const received = netPrincipal * midRate;
+
+        const bankFixedInFrom = 45 * usdRates[from];
+        const bankFee = amount > 0 ? amount * 0.0215 + bankFixedInFrom : 0;
+        const savings = Math.max(0, bankFee - verdantFee);
+
+        const meta = corridorMeta[to] || corridorMeta.EUR;
+        const rateDecimals = to === "JPY" ? 2 : 4;
+        const outDecimals = to === "JPY" ? 0 : 2;
+
+        liveRateText.textContent = `1 ${from} = ${midRate.toFixed(rateDecimals)} ${to}`;
+        verdantFeeVal.textContent = amount > 0 ? `-${formatMoney(verdantFee, from)}` : formatMoney(0, from);
+        railNameText.textContent = meta.rail;
+        etaText.textContent = meta.eta;
+        corridorTag.textContent = meta.tag;
+        netConvertedVal.textContent = formatMoney(netPrincipal, from);
+        receiveAmount.textContent = received.toLocaleString("en-US", {
+          minimumFractionDigits: outDecimals,
+          maximumFractionDigits: outDecimals
+        });
+
+        savingsAmount.textContent = `+${formatMoney(savings, from)}`;
+        bankFeeMeta.textContent = `Legacy Bank Cost: ${formatMoney(bankFee, from)}`;
+        verdantFeeMeta.textContent = `Verdant Total: ${formatMoney(verdantFee, from)}`;
+
+        const efficiencyPct = bankFee > 0 ? Math.min(98, Math.max(12, (savings / bankFee) * 100)) : 0;
+        savingsBar.style.width = `${efficiencyPct.toFixed(1)}%`;
+      }
+
+      sendAmountEl.addEventListener("input", () => {
+        presetBtns.forEach((b) => b.classList.remove("is-active"));
+        updateCalculator();
+      });
+
+      sendAmountEl.addEventListener("blur", () => {
+        const val = parseAmount(sendAmountEl.value);
+        if (val > 0) {
+          sendAmountEl.value = val.toLocaleString("en-US", { maximumFractionDigits: 2 });
+        }
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          presetBtns.forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          const val = parseFloat(btn.dataset.amount);
+          sendAmountEl.value = val.toLocaleString("en-US");
+          updateCalculator();
+        });
+      });
+
+      fromSelect.addEventListener("change", updateCalculator);
+      toSelect.addEventListener("change", updateCalculator);
+
+      swapBtn.addEventListener("click", () => {
+        const prevFrom = fromSelect.value;
+        const prevTo = toSelect.value;
+        const canSwap = Array.from(fromSelect.options).some((o) => o.value === prevTo);
+        if (canSwap) {
+          fromSelect.value = prevTo;
+          toSelect.value = prevFrom;
+        } else {
+          fromSelect.value = "USD";
+          toSelect.value = prevFrom === "USD" ? "EUR" : prevFrom;
+        }
+        updateCalculator();
+      });
+
+      updateCalculator();
+
+      // ==========================================
+      // 2. INTERACTIVE CLEARING RAIL INSPECTOR
+      // ==========================================
+      const railConfigs = {
+        sepa: {
+          node1Sub: "FedNow / ACH Debit",
+          node2Sub: "0.04% Spot Spread",
+          node3Title: "SEPA Instant Rail",
+          node3Sub: "Direct Member Node",
+          node4Sub: "ISO 20022 Credit",
+          node4Time: "Settled ~12m",
+          stages: [
+            {
+              stage: "Operating Account",
+              stageDesc: "Automated treasury sweep or API-triggered payout from your segregated USD pool.",
+              proto: "FedNow / Same-Day ACH",
+              protoDesc: "Pre-funded local liquidity eliminates T+2 correspondent settlement lag.",
+              comp: "OFAC + Sanctions Screen",
+              compDesc: "Sub-second AML screening prior to FX execution with immutable audit logs.",
+              erp: "NetSuite / SAP Webhook",
+              erpDesc: "Real-time ledger entry with exact mid-market rate, fee, and UETR reference."
+            },
+            {
+              stage: "Liquidity Engine",
+              stageDesc: "Institutional FX conversion locked at 0.04% over live interbank mid-market.",
+              proto: "FIX 4.4 Prime Feed",
+              protoDesc: "Direct aggregation across Tier-1 FX desks with zero hidden spread.",
+              comp: "Rate Lock Proof",
+              compDesc: "Cryptographically timestamped execution quote stored for external audit.",
+              erp: "FX Gain/Loss Tagging",
+              erpDesc: "Automatically posts realized FX delta to your designated GL account."
+            },
+            {
+              stage: "SEPA Instant Rail",
+              stageDesc: "Direct clearing into Eurozone TIPS / RT1 without correspondent lifting fees.",
+              proto: "SCT Inst (ISO 20022)",
+              protoDesc: "24/7/365 settlement finality across 36 SEPA countries.",
+              comp: "IBAN Name Verification",
+              compDesc: "Pre-flight beneficiary IBAN validation reduces return rates below 0.02%.",
+              erp: "pacs.008 Remittance",
+              erpDesc: "Full structured invoice IDs preserved end-to-end without truncation."
+            },
+            {
+              stage: "Beneficiary Bank",
+              stageDesc: "Supplier or subsidiary receives 100% of converted principal in EUR.",
+              proto: "Finality Confirmed",
+              protoDesc: "Cleared funds available immediately with zero intermediary deductions.",
+              comp: "Downloadable MT103 / PDF",
+              compDesc: "One-click settlement confirmation packet for vendor AP teams.",
+              erp: "Closed Invoice Status",
+              erpDesc: "Marks bill as paid in your ERP within seconds of clearing confirmation."
+            }
+          ]
+        },
+        fps: {
+          node1Sub: "FedNow / ACH Debit",
+          node2Sub: "0.04% Spot Spread",
+          node3Title: "UK Faster Payments",
+          node3Sub: "Bank of England Direct",
+          node4Sub: "Sort Code + Account",
+          node4Time: "Settled ~8m",
+          stages: [
+            {
+              stage: "Operating Account",
+              stageDesc: "USD principal debited from your segregated US treasury pool.",
+              proto: "FedNow / Same-Day ACH",
+              protoDesc: "Instant internal liquidity reservation on approval.",
+              comp: "Dual-Control Policy",
+              compDesc: "Requires CFO or Treasury Director hardware-key sign-off above threshold.",
+              erp: "NetSuite / SAP Webhook",
+              erpDesc: "Pending payout record created immediately on initiation."
+            },
+            {
+              stage: "Liquidity Engine",
+              stageDesc: "USD-to-GBP conversion executed at 0.04% fixed spread.",
+              proto: "Interbank Mid-Market",
+              protoDesc: "24-hour rate lock option available for scheduled AP batches.",
+              comp: "Execution Receipt",
+              compDesc: "Full breakdown of spot rate and $12 flat wire fee.",
+              erp: "GL Auto-Mapping",
+              erpDesc: "Maps FX cost center directly to UK subsidiary."
+            },
+            {
+              stage: "Faster Payments",
+              stageDesc: "Direct UK clearing via Bank of England settlement account.",
+              proto: "FPS / CHAPS Fallback",
+              protoDesc: "Supports up to £1M per Faster Payments instruction, 24/7.",
+              comp: "Confirmation of Payee",
+              compDesc: "Verifies UK beneficiary account name prior to dispatch.",
+              erp: "UETR Traceability",
+              erpDesc: "Real-time settlement telemetry streamed to treasury dashboard."
+            },
+            {
+              stage: "Beneficiary Bank",
+              stageDesc: "UK vendor receives full GBP amount in ~8 minutes.",
+              proto: "Cleared Finality",
+              protoDesc: "No receiving bank wire fees or correspondent deductions.",
+              comp: "Audit Archive",
+              compDesc: "7-year immutable retention for HMRC and GAAP compliance.",
+              erp: "Reconciled Ledger",
+              erpDesc: "Auto-matches against open GBP purchase orders."
+            }
+          ]
+        },
+        fast: {
+          node1Sub: "SEPA / EUR Pool",
+          node2Sub: "0.05% Spot Spread",
+          node3Title: "Singapore FAST",
+          node3Sub: "MAS Regulated Rail",
+          node4Sub: "SGD Local Credit",
+          node4Time: "Settled ~15m",
+          stages: [
+            {
+              stage: "Operating Account",
+              stageDesc: "EUR liquidity drawn from your European safeguarded account.",
+              proto: "SEPA Instant Pool",
+              protoDesc: "Zero cross-border wire needed to fund the FX leg.",
+              comp: "Entity Permissions",
+              compDesc: "Role-based access scoped to APAC treasury controllers.",
+              erp: "Workday / SAP Sync",
+              erpDesc: "Logs intercompany or supplier settlement request."
+            },
+            {
+              stage: "Liquidity Engine",
+              stageDesc: "EUR-to-SGD conversion executed against Singapore liquidity pool.",
+              proto: "APAC FX Hub",
+              protoDesc: "0.05% spread with zero weekend widening surprises.",
+              comp: "MAS Audit Trail",
+              compDesc: "Full compliance logging aligned with Singapore PSA standards.",
+              erp: "Multi-Entity Elimination",
+              erpDesc: "Tags intercompany transfers for clean consolidation."
+            },
+            {
+              stage: "Singapore FAST",
+              stageDesc: "Direct injection into Singapore FAST real-time clearing network.",
+              proto: "FAST / MEPS+",
+              protoDesc: "24/7 instant SGD clearing up to S$200,000 per FAST hop (MEPS+ above).",
+              comp: "Sanctions & PEP Check",
+              compDesc: "Automated screening across APAC watchlists.",
+              erp: "camt.053 Statement",
+              erpDesc: "Structured ISO 20022 statement generated on settlement."
+            },
+            {
+              stage: "Beneficiary Bank",
+              stageDesc: "APAC supplier credited in SGD within ~15 minutes.",
+              proto: "Finality Confirmed",
+              protoDesc: "100% principal delivered with zero intermediary slippage.",
+              comp: "Tax & Audit Packet",
+              compDesc: "PDF settlement advice ready for local statutory filing.",
+              erp: "Closed AP Item",
+              erpDesc: "Automatically clears payable in your ERP."
+            }
+          ]
+        }
+      };
+
+      let activeRail = "sepa";
+      let activeNode = 0;
+
+      const railTabs = document.querySelectorAll(".rail-tab");
+      const stageBtns = document.querySelectorAll(".rail-stage-btn");
+
+      function renderRail() {
+        const cfg = railConfigs[activeRail];
+        document.getElementById("node1Sub").textContent = cfg.node1Sub;
+        document.getElementById("node2Sub").textContent = cfg.node2Sub;
+        document.getElementById("node3Title").textContent = cfg.node3Title;
+        document.getElementById("node3Sub").textContent = cfg.node3Sub;
+        document.getElementById("node4Sub").textContent = cfg.node4Sub;
+        document.getElementById("node4Time").textContent = cfg.node4Time;
+
+        const stageData = cfg.stages[activeNode];
+        document.getElementById("inspStage").textContent = stageData.stage;
+        document.getElementById("inspStageDesc").textContent = stageData.stageDesc;
+        document.getElementById("inspProto").textContent = stageData.proto;
+        document.getElementById("inspProtoDesc").textContent = stageData.protoDesc;
+        document.getElementById("inspComp").textContent = stageData.comp;
+        document.getElementById("inspCompDesc").textContent = stageData.compDesc;
+        document.getElementById("inspErp").textContent = stageData.erp;
+        document.getElementById("inspErpDesc").textContent = stageData.erpDesc;
+
+        stageBtns.forEach((btn, idx) => {
+          const isSelected = idx === activeNode;
+          btn.classList.toggle("is-selected", isSelected);
+          btn.setAttribute("aria-selected", String(isSelected));
+        });
+      }
+
+      railTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          railTabs.forEach((t) => {
+            t.classList.remove("is-active");
+            t.setAttribute("aria-selected", "false");
+          });
+          tab.classList.add("is-active");
+          tab.setAttribute("aria-selected", "true");
+          activeRail = tab.dataset.rail;
+          renderRail();
+        });
+      });
+
+      stageBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeNode = parseInt(btn.dataset.node, 10);
+          renderRail();
+        });
+      });
+
+      renderRail();
+
+      // ==========================================
+      // 3. COMPARISON TABLE VOLUME TIER TOGGLE
+      // ==========================================
+      const tierBtns = document.querySelectorAll(".tier-btn");
+      const tierData = {
+        growth: {
+          spread: "0.04% (4 bps)",
+          wire: "$12 flat / $0 lifting",
+          sub: "On $5M annual cross-border volume",
+          verdant: "$2,600 / yr",
+          bank: "$107,500 / yr",
+          broker: "$32,500 / yr"
+        },
+        enterprise: {
+          spread: "0.025% (2.5 bps)",
+          wire: "$0 wire / $0 lifting",
+          sub: "On $30M annual cross-border volume",
+          verdant: "$7,500 / yr",
+          bank: "$585,000 / yr",
+          broker: "$165,000 / yr"
+        }
+      };
+
+      tierBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tierBtns.forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          const d = tierData[btn.dataset.tier];
+          document.getElementById("compSpread").textContent = d.spread;
+          document.getElementById("compWire").textContent = d.wire;
+          document.getElementById("compDragSub").textContent = d.sub;
+          document.getElementById("compDragVerdant").textContent = d.verdant;
+          document.getElementById("compDragBank").textContent = d.bank;
+          document.getElementById("compDragBroker").textContent = d.broker;
+        });
+      });
+
+      // ==========================================
+      // 4. SANDBOX FORM INTERACTION
+      // ==========================================
+      const sandboxForm = document.getElementById("sandboxForm");
+      const formStatus = document.getElementById("formStatus");
+      sandboxForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("workEmail").value.trim();
+        const vol = document.getElementById("monthlyVolume").value;
+        formStatus.textContent = `Sandbox provisioned for ${email} (${vol}). Check your inbox for API keys & test IBANs.`;
+        formStatus.classList.add("is-visible");
+        sandboxForm.reset();
+      });
+    })();
+  </script>
+</body>
+</html>

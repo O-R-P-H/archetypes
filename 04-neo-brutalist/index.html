@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FREQ // 26 — Independent Sound, Creative Coding &amp; Hardware Synth Festival (Berlin)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-bone: #F0EFE9;
+      --bg-bone-alt: #E5E3DA;
+      --bg-dark: #0A0A0A;
+      --bg-dark-elevated: #141414;
+      --ink: #0A0A0A;
+      --ink-muted: #4A4944;
+      --ink-inv: #F0EFE9;
+      --ink-inv-muted: rgba(240, 239, 233, 0.68);
+      --acid: #D9FF00;
+      --red: #FF2E00;
+      --border-w: 2px;
+      --border: var(--border-w) solid var(--ink);
+      --border-hair: 1px solid rgba(10, 10, 10, 0.22);
+      --border-inv: var(--border-w) solid var(--ink-inv);
+      --border-inv-hair: 1px solid rgba(240, 239, 233, 0.2);
+      --radius-0: 0px;
+      --radius-2: 2px;
+      --shadow-hard: 4px 4px 0px var(--ink);
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --container-max: 1380px;
+      --section-pad: clamp(4rem, 9vw, 7.5rem);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-bone);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-bone);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: clip;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--red);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 3vw, 2.5rem);
+    }
+
+    /* =========================================
+       TOPBAR & NAVIGATION
+       ========================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-bone);
+      border-bottom: var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 60px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.6rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: var(--border);
+      border-radius: var(--radius-2);
+      background-color: var(--bg-bone);
+      transition: background-color 0.12s ease, color 0.12s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .back-link:hover {
+      background-color: var(--ink);
+      color: var(--acid);
+    }
+
+    .back-text-short {
+      display: none;
+    }
+
+    .brand-mark {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-link {
+      padding: 0.45rem 0.75rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: 2px solid transparent;
+      border-radius: var(--radius-2);
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .nav-link:hover {
+      background-color: var(--acid);
+      border-color: var(--ink);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.65rem;
+      background-color: var(--ink);
+      color: var(--ink-inv);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      border-radius: var(--radius-2);
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background-color: var(--red);
+      flex-shrink: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      padding: 0.36rem 0.65rem;
+      border: var(--border);
+      border-radius: var(--radius-2);
+      background-color: var(--acid);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: var(--border);
+      background-color: var(--ink);
+      color: var(--ink-inv);
+      padding: 1rem clamp(1rem, 3vw, 2.5rem) 1.5rem;
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .mobile-drawer-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0.85rem;
+      border: var(--border-inv);
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+    }
+
+    .mobile-drawer-link:hover {
+      background-color: var(--acid);
+      color: var(--ink);
+      border-color: var(--acid);
+    }
+
+    @media (max-width: 960px) {
+      .nav-links,
+      .live-pill {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar-inner {
+        gap: 0.5rem;
+        min-height: 56px;
+      }
+      .topbar-left {
+        gap: 0.5rem;
+      }
+      .back-text-full {
+        display: none;
+      }
+      .back-text-short {
+        display: inline;
+      }
+      .back-link {
+        font-size: 0.68rem;
+        padding: 0.28rem 0.48rem;
+      }
+      .brand-mark {
+        font-size: 0.96rem;
+      }
+      .mobile-menu-btn {
+        font-size: 0.68rem;
+        padding: 0.28rem 0.52rem;
+      }
+    }
+
+    /* =========================================
+       HERO POSTER COMPOSITION
+       ========================================= */
+    .hero {
+      padding-block: clamp(2.25rem, 5vw, 4.25rem);
+      border-bottom: var(--border);
+    }
+
+    .hero-dateline {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem 1.5rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: clamp(1.5rem, 3.5vw, 2.5rem);
+      border-bottom: var(--border);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hero-dateline-accent {
+      background-color: var(--ink);
+      color: var(--acid);
+      padding: 0.2rem 0.5rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+      gap: clamp(2rem, 4.5vw, 3.75rem);
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: clamp(3.35rem, 8.2vw, 7.1rem);
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title-accent {
+      display: inline-block;
+      background-color: var(--ink);
+      color: var(--acid);
+      padding: 0.04em 0.14em 0.08em;
+      margin-top: 0.08em;
+    }
+
+    .hero-sub {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: clamp(1.15rem, 2.1vw, 1.5rem);
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      max-width: 34ch;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-lead {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      max-width: 50ch;
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      align-items: center;
+    }
+
+    .btn-brutal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.9rem 1.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: var(--border);
+      border-radius: var(--radius-2);
+      background-color: var(--ink);
+      color: var(--ink-inv);
+      box-shadow: var(--shadow-hard);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .btn-brutal:hover {
+      background-color: var(--acid);
+      color: var(--ink);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px var(--ink);
+    }
+
+    .btn-brutal:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .btn-brutal--ghost {
+      background-color: var(--bg-bone);
+      color: var(--ink);
+    }
+
+    .btn-brutal--ghost:hover {
+      background-color: var(--red);
+      color: var(--ink-inv);
+    }
+
+    .hero-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: var(--border);
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      gap: 1rem;
+    }
+
+    .hero-spec-val {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-spec-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* Poster Plate with Real Photography */
+    .poster-plate {
+      display: flex;
+      flex-direction: column;
+      border: var(--border);
+      background-color: var(--ink);
+      color: var(--ink-inv);
+      box-shadow: 8px 8px 0px var(--ink);
+    }
+
+    .poster-plate-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 1rem;
+      border-bottom: var(--border-inv-hair);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .poster-plate-tag {
+      color: var(--acid);
+    }
+
+    .poster-photo-frame {
+      position: relative;
+      flex: 1;
+      min-height: 300px;
+      overflow: hidden;
+      background-color: #050505;
+    }
+
+    .poster-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: grayscale(100%) contrast(1.16);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+    }
+
+    .poster-plate:hover .poster-photo {
+      transform: scale(1.025);
+      filter: grayscale(100%) contrast(1.24);
+    }
+
+    .poster-plate-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      border-top: var(--border-inv-hair);
+      background-color: var(--ink);
+    }
+
+    .poster-venue {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1.15;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+
+    .poster-coords {
+      font-size: 0.68rem;
+      color: var(--ink-inv-muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .poster-photo-frame {
+        aspect-ratio: 4 / 3;
+        min-height: 240px;
+      }
+      .poster-plate {
+        box-shadow: 5px 5px 0px var(--ink);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .hero-specs {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+      .hero-spec-label {
+        font-size: 0.64rem;
+      }
+    }
+
+    /* =========================================
+       KINETIC DUAL MARQUEE
+       ========================================= */
+    .marquee-band {
+      overflow: hidden;
+      border-bottom: var(--border);
+      user-select: none;
+    }
+
+    .marquee-track-wrap {
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .marquee-row {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .marquee-row--acid {
+      background-color: var(--acid);
+      color: var(--ink);
+      border-bottom: var(--border);
+      padding-block: 0.65rem;
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: clamp(1rem, 2.2vw, 1.4rem);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .marquee-row--dark {
+      background-color: var(--ink);
+      color: var(--ink-inv);
+      padding-block: 0.55rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.25rem;
+      padding-right: 1.25rem;
+    }
+
+    .marquee-sep {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    /* =========================================
+       SECTION HEADERS & STRUCTURE
+       ========================================= */
+    .section {
+      padding-block: var(--section-pad);
+      border-bottom: var(--border);
+    }
+
+    .section--dark {
+      background-color: var(--bg-dark);
+      color: var(--ink-inv);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+      margin-bottom: clamp(2rem, 4vw, 3rem);
+    }
+
+    .section-title {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: clamp(2.15rem, 5vw, 4rem);
+      line-height: 0.94;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+    }
+
+    .section-lead {
+      max-width: 42ch;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .section--dark .section-lead {
+      color: var(--ink-inv-muted);
+    }
+
+    /* =========================================
+       LINEUP SWITCHER & INVERSION GRID
+       ========================================= */
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      border: var(--border);
+      background-color: var(--bg-bone-alt);
+      margin-bottom: 1.75rem;
+    }
+
+    .filter-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem 1.5rem;
+      align-items: center;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .filter-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-right: 0.25rem;
+      color: var(--ink-muted);
+    }
+
+    .filter-btn {
+      padding: 0.4rem 0.7rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: var(--border);
+      border-radius: var(--radius-2);
+      background-color: var(--bg-bone);
+      color: var(--ink);
+      transition: background-color 0.1s ease, color 0.1s ease;
+    }
+
+    .filter-btn:hover {
+      background-color: var(--acid);
+    }
+
+    .filter-btn.is-active {
+      background-color: var(--ink);
+      color: var(--acid);
+    }
+
+    .filter-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .lineup-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: var(--border);
+      border-left: var(--border);
+    }
+
+    .act-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding: 1.5rem;
+      border-right: var(--border);
+      border-bottom: var(--border);
+      background-color: var(--bg-bone);
+      color: var(--ink);
+      text-align: left;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .act-card:hover,
+    .act-card.is-expanded {
+      background-color: var(--ink);
+      color: var(--ink-inv);
+    }
+
+    .act-card--headliner:hover,
+    .act-card--headliner.is-expanded {
+      background-color: var(--acid);
+      color: var(--ink);
+    }
+
+    .act-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .act-stage-tag {
+      opacity: 0.72;
+    }
+
+    .act-name {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      margin-top: 0.9rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .act-rig {
+      font-size: 0.78rem;
+      font-weight: 500;
+      opacity: 0.82;
+    }
+
+    .act-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.8rem;
+      border-top: 1px solid currentColor;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .act-details {
+      display: none;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed currentColor;
+      font-size: 0.78rem;
+      line-height: 1.48;
+    }
+
+    .act-card.is-expanded .act-details {
+      display: block;
+    }
+
+    @media (max-width: 1024px) {
+      .lineup-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .lineup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =========================================
+       STAGES & ACOUSTIC ARCHITECTURE (5/7 SPLIT)
+       ========================================= */
+    .stages-split {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 2rem;
+      align-items: stretch;
+    }
+
+    .stage-selector-list {
+      display: flex;
+      flex-direction: column;
+      border: var(--border-inv);
+    }
+
+    .stage-tab {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 1.35rem;
+      text-align: left;
+      border-bottom: var(--border-inv);
+      background-color: var(--bg-dark);
+      color: var(--ink-inv);
+      transition: background-color 0.12s ease, color 0.12s ease;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .stage-tab:last-child {
+      border-bottom: none;
+    }
+
+    .stage-tab:hover {
+      background-color: var(--bg-dark-elevated);
+    }
+
+    .stage-tab.is-active {
+      background-color: var(--acid);
+      color: var(--ink);
+    }
+
+    .stage-tab-code {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
+    .stage-tab-name {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+    }
+
+    .stage-tab-spec {
+      font-size: 0.78rem;
+      opacity: 0.85;
+    }
+
+    .stage-spec-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: var(--border-inv);
+      background-color: #050505;
+      padding: clamp(1.35rem, 3vw, 2rem);
+      gap: 1.75rem;
+    }
+
+    .stage-spec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: var(--border-inv-hair);
+    }
+
+    .stage-spec-title {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+      text-transform: uppercase;
+      letter-spacing: -0.025em;
+      color: var(--acid);
+    }
+
+    .stage-spec-ceiling {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--red);
+    }
+
+    .stage-spec-body {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--ink-inv);
+      max-width: 58ch;
+    }
+
+    .stage-spec-rig {
+      padding: 1rem 1.15rem;
+      border-left: 3px solid var(--acid);
+      background-color: var(--bg-dark-elevated);
+      font-size: 0.8rem;
+      color: var(--ink-inv-muted);
+    }
+
+    .stage-spec-rig strong {
+      display: block;
+      color: var(--ink-inv);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.7rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .stage-spec-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: var(--border-inv-hair);
+      padding-top: 1.25rem;
+      gap: 1rem;
+    }
+
+    .blueprint-metric-k {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-inv-muted);
+    }
+
+    .blueprint-metric-v {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-top: 0.25rem;
+      color: var(--ink-inv);
+    }
+
+    @media (max-width: 900px) {
+      .stages-split {
+        grid-template-columns: 1fr;
+      }
+      .stage-spec-metrics {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+      }
+    }
+
+    /* =========================================
+       WORKSHOPS INDEX TABLE
+       ========================================= */
+    .workshop-table {
+      border-top: var(--border);
+      border-bottom: var(--border);
+    }
+
+    .workshop-row {
+      display: grid;
+      grid-template-columns: 0.65fr 2.1fr 1.15fr 0.7fr auto;
+      gap: 1rem;
+      align-items: center;
+      padding: 1.25rem 0.5rem;
+      border-bottom: var(--border-hair);
+      transition: background-color 0.12s ease;
+    }
+
+    .workshop-row:last-child {
+      border-bottom: none;
+    }
+
+    .workshop-row:hover {
+      background-color: var(--bg-bone-alt);
+    }
+
+    .workshop-code {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    .workshop-title {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+
+    .workshop-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 0.2rem;
+    }
+
+    .workshop-meta {
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .workshop-btn {
+      padding: 0.55rem 0.9rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: var(--border);
+      border-radius: var(--radius-2);
+      background-color: var(--bg-bone);
+      white-space: nowrap;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .workshop-btn:hover {
+      background-color: var(--acid);
+    }
+
+    .workshop-btn.is-reserved {
+      background-color: var(--ink);
+      color: var(--acid);
+    }
+
+    @media (max-width: 900px) {
+      .workshop-row {
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        padding: 1.15rem 0;
+      }
+      .workshop-btn {
+        justify-self: start;
+        margin-top: 0.35rem;
+      }
+    }
+
+    /* =========================================
+       PASSES / ADMISSION MATRIX
+       ========================================= */
+    .passes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: var(--border);
+    }
+
+    .ticket-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      background-color: var(--bg-bone);
+      border-right: var(--border);
+    }
+
+    .ticket-card:last-child {
+      border-right: none;
+    }
+
+    .ticket-card--featured {
+      background-color: var(--acid);
+    }
+
+    .ticket-serial {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding-bottom: 0.85rem;
+      border-bottom: var(--border-hair);
+      margin-bottom: 1.25rem;
+    }
+
+    .ticket-name {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.5rem;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    .ticket-price {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 2.75rem;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      margin-block: 1rem 1.15rem;
+    }
+
+    .ticket-desc {
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .ticket-summary-bar {
+      margin-top: 1.75rem;
+      padding: 1.05rem 1.25rem;
+      border: var(--border);
+      background-color: var(--ink);
+      color: var(--ink-inv);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .ticket-summary-status {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .ticket-summary-status strong {
+      color: var(--acid);
+    }
+
+    .ticket-top-link {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.65rem;
+      background-color: var(--acid);
+      color: var(--ink);
+    }
+
+    @media (max-width: 960px) {
+      .passes-grid {
+        grid-template-columns: 1fr;
+      }
+      .ticket-card {
+        border-right: none;
+        border-bottom: var(--border);
+      }
+      .ticket-card:last-child {
+        border-bottom: none;
+      }
+    }
+
+    /* =========================================
+       FOOTER
+       ========================================= */
+    .footer {
+      background-color: var(--ink);
+      color: var(--ink-inv);
+      padding-block: clamp(2.5rem, 6vw, 4.5rem) 2rem;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: var(--border-inv-hair);
+    }
+
+    .footer-logo {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: clamp(2.6rem, 7vw, 5.2rem);
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      color: var(--acid);
+    }
+
+    .footer-meta {
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: var(--ink-inv-muted);
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-top: 1.5rem;
+      font-size: 0.74rem;
+      color: var(--ink-inv-muted);
+    }
+
+    .footer-back {
+      color: var(--acid);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1.5px solid var(--acid);
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--radius-2);
+    }
+
+    .footer-back:hover {
+      background-color: var(--acid);
+      color: var(--ink);
+    }
+
+    /* =========================================
+       REDUCED MOTION
+       ========================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <a href="../index.html" class="back-link">
+          <span aria-hidden="true">←</span>
+          <span class="back-text-full">All Archetypes</span>
+          <span class="back-text-short">All</span>
+        </a>
+        <a href="#top" class="brand-mark">FREQ // 26</a>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#lineup" class="nav-link">Lineup</a>
+        <a href="#stages" class="nav-link">Stages</a>
+        <a href="#workshops" class="nav-link">Workshops</a>
+        <a href="#passes" class="nav-link">Passes</a>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="live-pill" aria-label="Festival telemetry">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>132 BPM · BERLIN</span>
+        </div>
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          MENU // +
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <div class="mobile-drawer-links">
+        <a href="#lineup" class="mobile-drawer-link"><span>Lineup</span><span>→</span></a>
+        <a href="#stages" class="mobile-drawer-link"><span>Stages</span><span>→</span></a>
+        <a href="#workshops" class="mobile-drawer-link"><span>Workshops</span><span>→</span></a>
+        <a href="#passes" class="mobile-drawer-link"><span>Passes</span><span>→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-dateline">
+          <span>14–16 NOV 2026 · KRAFTWERK &amp; FUNKHAUS BERLIN</span>
+          <span class="hero-dateline-accent">EDITION 04 // ZERO PLAYBACK</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div>
+              <h1 class="hero-title">
+                FREQ // 26<br />
+                <span class="hero-title-accent">RAW SIGNAL</span>
+              </h1>
+
+              <p class="hero-sub">
+                Three days of modular synthesis, live-coded visuals, and unquantized hardware performances.
+              </p>
+
+              <p class="hero-lead">
+                No pre-recorded stems. Every set inside Berlin’s concrete turbine halls is patched, compiled, and performed live on voltage-controlled rigs and custom software.
+              </p>
+
+              <div class="hero-actions">
+                <a href="#passes" class="btn-brutal">Get Festival Pass →</a>
+                <a href="#lineup" class="btn-brutal btn-brutal--ghost">Explore Lineup</a>
+              </div>
+            </div>
+
+            <div class="hero-specs" aria-label="Festival numbers">
+              <div>
+                <div class="hero-spec-val">42</div>
+                <div class="hero-spec-label">Live Hardware Acts</div>
+              </div>
+              <div>
+                <div class="hero-spec-val">3</div>
+                <div class="hero-spec-label">Acoustic Zones</div>
+              </div>
+              <div>
+                <div class="hero-spec-val">18</div>
+                <div class="hero-spec-label">Solder &amp; Code Labs</div>
+              </div>
+            </div>
+          </div>
+
+          <figure class="poster-plate">
+            <div class="poster-plate-head">
+              <span>PLATE 04 // TURBINE HALL</span>
+              <span class="poster-plate-tag">48H NON-STOP</span>
+            </div>
+            <div class="poster-photo-frame">
+              <img
+                src="../assets/brutalist-synth.jpg"
+                alt="Analog modular synthesizer patchbay inside a raw concrete hall in Berlin"
+                class="poster-photo"
+              />
+            </div>
+            <figcaption class="poster-plate-foot">
+              <div class="poster-venue">
+                KÖPENICKER STR. 70<br />
+                10179 BERLIN-MITTE
+              </div>
+              <div class="poster-coords">
+                52.5108° N<br />
+                13.4197° E
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- KINETIC DUAL MARQUEE -->
+    <div class="marquee-band" aria-label="Festival highlights ticker">
+      <div class="marquee-track-wrap marquee-row--acid">
+        <div class="marquee-row" id="marquee-top">
+          <span class="marquee-item">MODULAR SYNTHESIS <span class="marquee-sep">///</span></span>
+          <span class="marquee-item">LIVE CODING <span class="marquee-sep">///</span></span>
+          <span class="marquee-item">KRAFTWERK BERLIN <span class="marquee-sep">///</span></span>
+          <span class="marquee-item">14–16 NOV 2026 <span class="marquee-sep">///</span></span>
+          <span class="marquee-item">HARDWARE ONLY <span class="marquee-sep">///</span></span>
+          <span class="marquee-item">MODULAR SYNTHESIS <span class="marquee-sep">///</span></span>
+          <span class="marquee-item">LIVE CODING <span class="marquee-sep">///</span></span>
+          <span class="marquee-item">KRAFTWERK BERLIN <span class="marquee-sep">///</span></span>
+          <span class="marquee-item">14–16 NOV 2026 <span class="marquee-sep">///</span></span>
+          <span class="marquee-item">HARDWARE ONLY <span class="marquee-sep">///</span></span>
+        </div>
+      </div>
+      <div class="marquee-track-wrap marquee-row--dark">
+        <div class="marquee-row" id="marquee-bottom">
+          <span class="marquee-item">TURBINE HALL [L-ACOUSTICS] <span class="marquee-sep">::</span></span>
+          <span class="marquee-item">SUB-BASS VAULT [28HZ HORN] <span class="marquee-sep">::</span></span>
+          <span class="marquee-item">CODE LAB [360° LASER] <span class="marquee-sep">::</span></span>
+          <span class="marquee-item">18 SOLDER WORKSHOPS <span class="marquee-sep">::</span></span>
+          <span class="marquee-item">TURBINE HALL [L-ACOUSTICS] <span class="marquee-sep">::</span></span>
+          <span class="marquee-item">SUB-BASS VAULT [28HZ HORN] <span class="marquee-sep">::</span></span>
+          <span class="marquee-item">CODE LAB [360° LASER] <span class="marquee-sep">::</span></span>
+          <span class="marquee-item">18 SOLDER WORKSHOPS <span class="marquee-sep">::</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LINEUP SWITCHER -->
+    <section class="section" id="lineup">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Live Artists<br />&amp; Rigs</h2>
+          <p class="section-lead">
+            Filter by festival day or acoustic zone. Select any artist to inspect their live hardware patch and signal chain.
+          </p>
+        </div>
+
+        <div class="filter-toolbar" role="region" aria-label="Lineup filters">
+          <div class="filter-groups">
+            <div class="filter-group" role="group" aria-label="Filter by day">
+              <span class="filter-label">DAY:</span>
+              <button type="button" class="filter-btn is-active" data-day="all">All</button>
+              <button type="button" class="filter-btn" data-day="fri">Fri 14.11</button>
+              <button type="button" class="filter-btn" data-day="sat">Sat 15.11</button>
+              <button type="button" class="filter-btn" data-day="sun">Sun 16.11</button>
+            </div>
+
+            <div class="filter-group" role="group" aria-label="Filter by stage">
+              <span class="filter-label">STAGE:</span>
+              <button type="button" class="filter-btn is-active" data-stage="all">All</button>
+              <button type="button" class="filter-btn" data-stage="turbine">Turbine Hall</button>
+              <button type="button" class="filter-btn" data-stage="vault">Sub-Bass Vault</button>
+              <button type="button" class="filter-btn" data-stage="codelab">Code Lab</button>
+            </div>
+          </div>
+
+          <div class="filter-count" id="lineup-count">SHOWING 9 / 9 ACTS</div>
+        </div>
+
+        <div class="lineup-grid" id="lineup-grid"></div>
+      </div>
+    </section>
+
+    <!-- STAGES & ACOUSTIC ARCHITECTURE -->
+    <section class="section section--dark" id="stages">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Three Concrete<br />Rooms</h2>
+          <p class="section-lead">
+            Each room is tuned to a distinct frequency profile and speaker geometry inside the former power plant.
+          </p>
+        </div>
+
+        <div class="stages-split">
+          <div class="stage-selector-list" role="tablist" aria-label="Festival stages">
+            <button type="button" class="stage-tab is-active" role="tab" aria-selected="true" data-zone="turbine">
+              <span class="stage-tab-code">ZONE A // MAIN CONCRETE FLOOR</span>
+              <span class="stage-tab-name">Turbine Hall</span>
+              <span class="stage-tab-spec">4-Point L-Acoustics K2 + 12x KS28 Subs</span>
+            </button>
+
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-zone="vault">
+              <span class="stage-tab-code">ZONE B // LOWER TRANSFORMER ROOM</span>
+              <span class="stage-tab-name">Sub-Bass Vault</span>
+              <span class="stage-tab-spec">Custom 28Hz Folded Horn Array (Quadraphonic)</span>
+            </button>
+
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-zone="codelab">
+              <span class="stage-tab-code">ZONE C // TOP GALLERY</span>
+              <span class="stage-tab-name">Code Lab</span>
+              <span class="stage-tab-spec">360° TouchDesigner Dome + ILDA Laser</span>
+            </button>
+          </div>
+
+          <div class="stage-spec-panel" id="stage-spec-panel" role="tabpanel">
+            <div>
+              <div class="stage-spec-head">
+                <div class="stage-spec-title" id="bp-title">TURBINE HALL // 4-POINT ARRAY</div>
+                <div class="stage-spec-ceiling" id="bp-badge">112 dB(A) CEILING</div>
+              </div>
+
+              <p class="stage-spec-body" id="bp-desc" style="margin-top: 1.25rem;">
+                Four suspended L-Acoustics K2 hangs enclose the central concrete nave, coupled with twelve KS28 subwoofers arrayed along the north turbine pit for phase-coherent low-end dispersion.
+              </p>
+
+              <div class="stage-spec-rig" style="margin-top: 1.35rem;">
+                <strong>SIGNAL ARCHITECTURE</strong>
+                <span id="bp-rig">Dante 96kHz fiber backbone · Zero-latency analog stagebox · 4-channel discrete spatial bus</span>
+              </div>
+            </div>
+
+            <div class="stage-spec-metrics">
+              <div>
+                <div class="blueprint-metric-k">FREQUENCY FLOOR</div>
+                <div class="blueprint-metric-v" id="bp-freq">24 HZ – 20 KHZ</div>
+              </div>
+              <div>
+                <div class="blueprint-metric-k">ROUTING</div>
+                <div class="blueprint-metric-v" id="bp-routing">DANTE 96KHZ</div>
+              </div>
+              <div>
+                <div class="blueprint-metric-k">CAPACITY</div>
+                <div class="blueprint-metric-v" id="bp-cap">1,400 STANDING</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKSHOPS INDEX -->
+    <section class="section" id="workshops">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Solder &amp; Code<br />Sessions</h2>
+          <p class="section-lead">
+            Small-group daytime workshops. PCBs, components, oscilloscopes, and soldering stations are supplied at the bench.
+          </p>
+        </div>
+
+        <div class="workshop-table">
+          <div class="workshop-row">
+            <div class="workshop-code">LAB // 01</div>
+            <div>
+              <div class="workshop-title">4-OP FM Voice Eurorack Build</div>
+              <div class="workshop-sub">Through-hole PCB assembly, calibration &amp; CV tuning</div>
+            </div>
+            <div class="workshop-meta">SAT 15.11 · 13:00 (3H)</div>
+            <div class="workshop-meta">16 SEATS</div>
+            <button type="button" class="workshop-btn" data-workshop="LAB-01">Reserve Seat</button>
+          </div>
+
+          <div class="workshop-row">
+            <div class="workshop-code">LAB // 02</div>
+            <div>
+              <div class="workshop-title">TidalCycles &amp; SuperCollider</div>
+              <div class="workshop-sub">Euclidean polyrhythms &amp; live pattern transformations</div>
+            </div>
+            <div class="workshop-meta">FRI 14.11 · 15:00 (2.5H)</div>
+            <div class="workshop-meta">24 SEATS</div>
+            <button type="button" class="workshop-btn" data-workshop="LAB-02">Reserve Seat</button>
+          </div>
+
+          <div class="workshop-row">
+            <div class="workshop-code">LAB // 03</div>
+            <div>
+              <div class="workshop-title">Tape Loop &amp; Spring Reverb Tank</div>
+              <div class="workshop-sub">Cassette motor speed mods &amp; piezo contact mics</div>
+            </div>
+            <div class="workshop-meta">SUN 16.11 · 12:30 (3H)</div>
+            <div class="workshop-meta">14 SEATS</div>
+            <button type="button" class="workshop-btn" data-workshop="LAB-03">Reserve Seat</button>
+          </div>
+
+          <div class="workshop-row">
+            <div class="workshop-code">LAB // 04</div>
+            <div>
+              <div class="workshop-title">GLSL Shaders to ILDA Laser</div>
+              <div class="workshop-sub">Real-time audio-reactive vector synthesis</div>
+            </div>
+            <div class="workshop-meta">SAT 15.11 · 16:30 (2H)</div>
+            <div class="workshop-meta">20 SEATS</div>
+            <button type="button" class="workshop-btn" data-workshop="LAB-04">Reserve Seat</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASSES -->
+    <section class="section" id="passes">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Festival<br />Passes</h2>
+          <p class="section-lead">
+            Select a pass tier below to stage your allocation. All passes include reentry and daytime modular market access.
+          </p>
+        </div>
+
+        <div class="passes-grid">
+          <article class="ticket-card">
+            <div>
+              <div class="ticket-serial">
+                <span>SINGLE DAY</span>
+                <span>#F26-DAY</span>
+              </div>
+              <h3 class="ticket-name">Single Day Pass</h3>
+              <div class="ticket-price">€45</div>
+              <p class="ticket-desc">
+                Full access to all three acoustic zones for Friday, Saturday, or Sunday, including daytime modular market stalls.
+              </p>
+            </div>
+            <button type="button" class="btn-brutal btn-brutal--ghost pass-select-btn" data-pass="Single Day Pass (€45)">
+              Select Day Pass
+            </button>
+          </article>
+
+          <article class="ticket-card ticket-card--featured">
+            <div>
+              <div class="ticket-serial">
+                <span>FULL WEEKEND</span>
+                <span>#F26-FULL</span>
+              </div>
+              <h3 class="ticket-name">3-Day Full Signal</h3>
+              <div class="ticket-price">€110</div>
+              <p class="ticket-desc">
+                Continuous 48-hour entry across Friday through Sunday with priority Kraftwerk door lane and a screenprinted A2 poster.
+              </p>
+            </div>
+            <button type="button" class="btn-brutal pass-select-btn" data-pass="3-Day Full Signal (€110)">
+              Select 3-Day Pass
+            </button>
+          </article>
+
+          <article class="ticket-card">
+            <div>
+              <div class="ticket-serial">
+                <span>PASS + HARDWARE</span>
+                <span>#F26-KIT</span>
+              </div>
+              <h3 class="ticket-name">Pass + Solder Kit</h3>
+              <div class="ticket-price">€165</div>
+              <p class="ticket-desc">
+                Complete 3-day festival admission paired with one guaranteed bench seat in Lab // 01 and a take-home 8HP FM Voice module.
+              </p>
+            </div>
+            <button type="button" class="btn-brutal btn-brutal--ghost pass-select-btn" data-pass="Pass + Solder Kit (€165)">
+              Select Kit Pass
+            </button>
+          </article>
+        </div>
+
+        <div class="ticket-summary-bar" aria-live="polite">
+          <div class="ticket-summary-status" id="pass-status">
+            STAGED ALLOCATION: <strong>NONE SELECTED</strong>
+          </div>
+          <a href="#top" class="ticket-top-link">BACK TO TOP ↑</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-logo">FREQ // 26</div>
+        <div class="footer-meta">
+          KRAFTWERK &amp; FUNKHAUS BERLIN<br />
+          KÖPENICKER STR. 70 · 10179 BERLIN<br />
+          14–16 NOVEMBER 2026 · DOORS 14:00 CET
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>FREQ // 26 — INDEPENDENT SOUND &amp; CODE FESTIVAL</span>
+        <a href="../index.html" class="footer-back">← All Archetypes</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1. MOBILE MENU DRAWER
+      const menuBtn = document.getElementById('mobile-menu-toggle');
+      const mobileDrawer = document.getElementById('mobile-drawer');
+
+      if (menuBtn && mobileDrawer) {
+        menuBtn.addEventListener('click', () => {
+          const isOpen = mobileDrawer.classList.toggle('is-open');
+          mobileDrawer.hidden = !isOpen;
+          menuBtn.setAttribute('aria-expanded', String(isOpen));
+          menuBtn.textContent = isOpen ? 'CLOSE // ×' : 'MENU // +';
+        });
+
+        mobileDrawer.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileDrawer.classList.remove('is-open');
+            mobileDrawer.hidden = true;
+            menuBtn.setAttribute('aria-expanded', 'false');
+            menuBtn.textContent = 'MENU // +';
+          });
+        });
+      }
+
+      // 2. KINETIC SCROLL-REACTIVE MARQUEE
+      const topMarquee = document.getElementById('marquee-top');
+      const bottomMarquee = document.getElementById('marquee-bottom');
+      if (topMarquee && bottomMarquee && !prefersReducedMotion) {
+        let topX = 0;
+        let bottomX = -320;
+        let scrollBoost = 0;
+        let lastScrollY = window.scrollY;
+        let isPaused = false;
+
+        const marqueeBand = document.querySelector('.marquee-band');
+        if (marqueeBand) {
+          marqueeBand.addEventListener('mouseenter', () => { isPaused = true; });
+          marqueeBand.addEventListener('mouseleave', () => { isPaused = false; });
+        }
+
+        window.addEventListener('scroll', () => {
+          const delta = Math.abs(window.scrollY - lastScrollY);
+          scrollBoost = Math.min(delta * 0.18, 6);
+          lastScrollY = window.scrollY;
+        }, { passive: true });
+
+        function animateMarquee() {
+          if (!isPaused) {
+            const topHalf = topMarquee.scrollWidth / 2 || 800;
+            const botHalf = bottomMarquee.scrollWidth / 2 || 800;
+
+            topX -= (0.9 + scrollBoost);
+            bottomX += (0.7 + scrollBoost * 0.8);
+
+            if (topX <= -topHalf) topX += topHalf;
+            if (bottomX >= 0) bottomX -= botHalf;
+
+            topMarquee.style.transform = `translate3d(${topX.toFixed(1)}px, 0, 0)`;
+            bottomMarquee.style.transform = `translate3d(${bottomX.toFixed(1)}px, 0, 0)`;
+            scrollBoost *= 0.92;
+          }
+          requestAnimationFrame(animateMarquee);
+        }
+        requestAnimationFrame(animateMarquee);
+      }
+
+      // 3. INTERACTIVE LINEUP SWITCHER
+      const acts = [
+        {
+          id: 'kessler',
+          name: 'Klara Kessler',
+          day: 'fri',
+          dayLabel: 'FRI 14.11 · 23:00',
+          stage: 'turbine',
+          stageLabel: 'Turbine Hall',
+          rig: 'Buchla 200e + Custom Tape Delays',
+          patch: 'Quadraphonic Buchla 259e twisted waveform morphing into 4-channel Revox B77 tape feedback loops.',
+          headliner: true
+        },
+        {
+          id: 'nullpointer',
+          name: 'NULL // POINTER',
+          day: 'fri',
+          dayLabel: 'FRI 14.11 · 21:30',
+          stage: 'codelab',
+          stageLabel: 'Code Lab',
+          rig: 'TidalCycles + GLSL Raymarcher',
+          patch: 'Live-coded algorithmic breakbeats driving real-time signed-distance-field geometry at 120fps.',
+          headliner: false
+        },
+        {
+          id: 'tomasz',
+          name: 'Tomasz Zielinski',
+          day: 'fri',
+          dayLabel: 'FRI 14.11 · 01:00',
+          stage: 'vault',
+          stageLabel: 'Sub-Bass Vault',
+          rig: '9U Eurorack + Analog Rytm',
+          patch: 'Sub-harmonic industrial techno clock-synced to raw analog trigger pulses and spring tanks.',
+          headliner: false
+        },
+        {
+          id: 'mira-lin',
+          name: 'Mira Lin & K-Lab',
+          day: 'sat',
+          dayLabel: 'SAT 15.11 · 23:30',
+          stage: 'turbine',
+          stageLabel: 'Turbine Hall',
+          rig: 'Serge Modular + DMX Strobe Matrix',
+          patch: 'Patch-programmable West Coast synthesis coupled directly to 32 high-output Xenon strobe bars.',
+          headliner: true
+        },
+        {
+          id: 'volt-9',
+          name: 'VOLT // 9',
+          day: 'sat',
+          dayLabel: 'SAT 15.11 · 02:00',
+          stage: 'vault',
+          stageLabel: 'Sub-Bass Vault',
+          rig: 'DIY CMOS Noise + Dual Sub-Osc',
+          patch: 'Unfiltered 28Hz sine sweeps and chaotic logic-gate percussion routed through folded horn stacks.',
+          headliner: false
+        },
+        {
+          id: 'orca-berlin',
+          name: 'Sora Takahashi',
+          day: 'sat',
+          dayLabel: 'SAT 15.11 · 20:30',
+          stage: 'codelab',
+          stageLabel: 'Code Lab',
+          rig: 'Orca Sequencer + Yamaha DX7II',
+          patch: '2D esoteric live-coding grid triggering microtonal FM synthesis and ILDA laser vectors.',
+          headliner: false
+        },
+        {
+          id: 'stahlwerk',
+          name: 'Stahlwerk Ensemble',
+          day: 'sun',
+          dayLabel: 'SUN 16.11 · 21:00',
+          stage: 'turbine',
+          stageLabel: 'Turbine Hall',
+          rig: '3x EMS Synthi AKS + Brass',
+          patch: 'Acoustic horn resonances sampled live into pin-matrix synthesizers for the closing turbine set.',
+          headliner: true
+        },
+        {
+          id: 'elena-v',
+          name: 'Elena Vostok',
+          day: 'sun',
+          dayLabel: 'SUN 16.11 · 18:30',
+          stage: 'vault',
+          stageLabel: 'Sub-Bass Vault',
+          rig: 'Soma Pulsar-23 + Hydrophones',
+          patch: 'Alligator-clip organismic drum synthesis modulated by submerged Spree river recordings.',
+          headliner: false
+        },
+        {
+          id: 'raster-0',
+          name: 'Raster Zero',
+          day: 'sun',
+          dayLabel: 'SUN 16.11 · 19:45',
+          stage: 'codelab',
+          stageLabel: 'Code Lab',
+          rig: 'SuperCollider + Vectrex CRT',
+          patch: 'XY audio signals fed straight to modified 1982 vector CRT monitors on stage.',
+          headliner: false
+        }
+      ];
+
+      let activeDay = 'all';
+      let activeStage = 'all';
+
+      const lineupGrid = document.getElementById('lineup-grid');
+      const lineupCount = document.getElementById('lineup-count');
+
+      function renderLineup() {
+        if (!lineupGrid) return;
+        const filtered = acts.filter((act) => {
+          const dayOk = activeDay === 'all' || act.day === activeDay;
+          const stageOk = activeStage === 'all' || act.stage === activeStage;
+          return dayOk && stageOk;
+        });
+
+        if (lineupCount) {
+          lineupCount.textContent = `SHOWING ${filtered.length} / ${acts.length} ACTS`;
+        }
+
+        lineupGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'grid-column: 1 / -1; padding: 2.5rem; font-weight: 700; text-transform: uppercase;';
+          empty.textContent = 'NO ACTS MATCH THIS DAY + STAGE COMBINATION. RESET FILTERS ABOVE.';
+          lineupGrid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((act) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `act-card${act.headliner ? ' act-card--headliner' : ''}`;
+          card.setAttribute('aria-expanded', 'false');
+          card.innerHTML = `
+            <div>
+              <div class="act-card-top">
+                <span>${act.dayLabel}</span>
+                <span class="act-stage-tag">${act.stageLabel}</span>
+              </div>
+              <h3 class="act-name">${act.name}</h3>
+              <div class="act-rig">${act.rig}</div>
+              <div class="act-details">
+                <strong>SIGNAL PATCH:</strong> ${act.patch}
+              </div>
+            </div>
+            <div class="act-card-foot">
+              <span>${act.headliner ? 'HEADLINER // LIVE' : 'LIVE HARDWARE'}</span>
+              <span class="act-toggle-label">PATCH +</span>
+            </div>
+          `;
+
+          card.addEventListener('click', () => {
+            const expanded = card.classList.toggle('is-expanded');
+            card.setAttribute('aria-expanded', String(expanded));
+            const label = card.querySelector('.act-toggle-label');
+            if (label) label.textContent = expanded ? 'CLOSE −' : 'PATCH +';
+          });
+
+          lineupGrid.appendChild(card);
+        });
+      }
+
+      document.querySelectorAll('[data-day]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-day]').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          activeDay = btn.dataset.day;
+          renderLineup();
+        });
+      });
+
+      document.querySelectorAll('[data-stage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-stage]').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          activeStage = btn.dataset.stage;
+          renderLineup();
+        });
+      });
+
+      renderLineup();
+
+      // 4. STAGE ACOUSTIC ZONE SWITCHER
+      const zoneData = {
+        turbine: {
+          title: 'TURBINE HALL // 4-POINT ARRAY',
+          badge: '112 dB(A) CEILING',
+          desc: 'Four suspended L-Acoustics K2 hangs enclose the central concrete nave, coupled with twelve KS28 subwoofers arrayed along the north turbine pit for phase-coherent low-end dispersion.',
+          rig: 'Dante 96kHz fiber backbone · Zero-latency analog stagebox · 4-channel discrete spatial bus',
+          freq: '24 HZ – 20 KHZ',
+          routing: 'DANTE 96KHZ',
+          cap: '1,400 STANDING'
+        },
+        vault: {
+          title: 'SUB-BASS VAULT // 28HZ HORN STACK',
+          badge: '116 dB(C) SUB',
+          desc: 'Positioned inside the subterranean transformer chamber, four custom 28Hz folded bass horns fire into heavily damped concrete walls to deliver physical sub-harmonic pressure.',
+          rig: 'Transformer-isolated balanced analog lines · Discrete quadraphonic matrix · Acoustic bass traps',
+          freq: '18 HZ – 12 KHZ',
+          routing: 'ANALOG BALANCED',
+          cap: '480 STANDING'
+        },
+        codelab: {
+          title: 'CODE LAB // 360° PROJECTION DOME',
+          badge: 'ILDA LASER + DMX',
+          desc: 'An intimate upper-gallery ring equipped with an 8-channel surround array, overhead projection mesh, and direct ILDA laser feeds driven by performers’ live shaders.',
+          rig: 'OSC & MADI low-jitter sync · 8-point Genelec/d&b ring · 3x 30W RGB ILDA laser projectors',
+          freq: '38 HZ – 20 KHZ',
+          routing: 'OSC / MADI',
+          cap: '320 SEATED / FLOOR'
+        }
+      };
+
+      const bpTitle = document.getElementById('bp-title');
+      const bpBadge = document.getElementById('bp-badge');
+      const bpDesc = document.getElementById('bp-desc');
+      const bpRig = document.getElementById('bp-rig');
+      const bpFreq = document.getElementById('bp-freq');
+      const bpRouting = document.getElementById('bp-routing');
+      const bpCap = document.getElementById('bp-cap');
+
+      function setZone(zoneKey) {
+        const z = zoneData[zoneKey];
+        if (!z) return;
+        if (bpTitle) bpTitle.textContent = z.title;
+        if (bpBadge) bpBadge.textContent = z.badge;
+        if (bpDesc) bpDesc.textContent = z.desc;
+        if (bpRig) bpRig.textContent = z.rig;
+        if (bpFreq) bpFreq.textContent = z.freq;
+        if (bpRouting) bpRouting.textContent = z.routing;
+        if (bpCap) bpCap.textContent = z.cap;
+      }
+
+      document.querySelectorAll('.stage-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.stage-tab').forEach((t) => {
+            t.classList.remove('is-active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('is-active');
+          tab.setAttribute('aria-selected', 'true');
+          setZone(tab.dataset.zone);
+        });
+      });
+
+      setZone('turbine');
+
+      // 5. WORKSHOPS & PASS SELECTION FEEDBACK
+      document.querySelectorAll('.workshop-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const reserved = btn.classList.toggle('is-reserved');
+          btn.textContent = reserved ? 'Seat Staged ✓' : 'Reserve Seat';
+        });
+      });
+
+      const passStatus = document.getElementById('pass-status');
+      document.querySelectorAll('.pass-select-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const passName = btn.dataset.pass;
+          if (passStatus) {
+            passStatus.innerHTML = `STAGED ALLOCATION: <strong>${passName}</strong> — READY FOR CHECKOUT`;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

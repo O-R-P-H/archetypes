@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER PERCEPTION — Sub-Millimeter Spatial LiDAR &amp; Robotics Vision</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* 60-30-10 Spatial Minimal Palette */
+      --bg-void: #030305;
+      --bg-elevated: #09090D;
+      --bg-surface: rgba(255, 255, 255, 0.03);
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-active: rgba(103, 232, 249, 0.42);
+
+      --text-primary: #E4E4E7;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+
+      /* Restrained spectral ice/cyan accent (<=10%) */
+      --accent-ice: #67E8F9;
+      --accent-ice-dim: rgba(103, 232, 249, 0.12);
+      --accent-ice-glow: rgba(103, 232, 249, 0.25);
+
+      /* Typography */
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Spacing & Layout */
+      --container-max: 1320px;
+      --gutter: clamp(1.25rem, 4vw, 3rem);
+      --section-pad: clamp(4.5rem, 10vw, 9rem);
+      --radius-sm: 4px;
+      --radius-md: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Subtle atmospheric vignette overlay */
+    .ambient-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(103, 232, 249, 0.035) 0%, transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(3, 3, 5, 0.92) 0%, transparent 60%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* Typography Hierarchy */
+    .t-display {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2.75rem, 7.5vw, 6.25rem);
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+    }
+
+    .t-section {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(1.9rem, 4vw, 3.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+
+    .t-lead {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: clamp(1rem, 1.45vw, 1.2rem);
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .t-mono {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* Navigation — Single Clean Line on Desktop */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(3, 3, 5, 0.76);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 1.5rem;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      min-width: 0;
+    }
+
+    .back-hub {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .back-hub:hover {
+      border-color: var(--border-active);
+      color: var(--accent-ice);
+      background: var(--accent-ice-dim);
+    }
+
+    .brand-mark {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 0.95rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      white-space: nowrap;
+    }
+
+    .nav-link {
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-cta {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.55rem 1.05rem;
+      border: 1px solid var(--border-active);
+      color: var(--accent-ice);
+      border-radius: var(--radius-sm);
+      background: rgba(103, 232, 249, 0.06);
+      white-space: nowrap;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      background: rgba(103, 232, 249, 0.14);
+      box-shadow: 0 0 24px rgba(103, 232, 249, 0.15);
+    }
+
+    .mobile-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 68px;
+      left: 0;
+      right: 0;
+      background: rgba(3, 3, 5, 0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 1.5rem var(--gutter) 2rem;
+      z-index: 49;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+    }
+
+    /* Hero: 60fps 3D Spatial Point Cloud */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding-top: 68px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse 68% 54% at 50% 48%, rgba(3, 3, 5, 0.2) 0%, rgba(3, 3, 5, 0.8) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 920px;
+      padding-inline: var(--gutter);
+      padding-block: 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.6rem;
+    }
+
+    .hero-sub {
+      max-width: 56ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.9rem 1.85rem;
+      background: var(--text-primary);
+      color: var(--bg-void);
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.92rem;
+      letter-spacing: 0.01em;
+      border-radius: var(--radius-sm);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-ice);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.9rem 1.85rem;
+      border: 1px solid var(--border-hairline);
+      background: rgba(3, 3, 5, 0.55);
+      backdrop-filter: blur(12px);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 0.92rem;
+      border-radius: var(--radius-sm);
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-ice);
+      color: var(--accent-ice);
+    }
+
+    .hero-telemetry {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(3, 3, 5, 0.68);
+      backdrop-filter: blur(12px);
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      padding-block: 0.95rem;
+    }
+
+    .telemetry-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .telemetry-val {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    /* Chapters General */
+    .chapter {
+      position: relative;
+      z-index: 2;
+      padding-block: var(--section-pad);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .chapter-header {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
+      max-width: 700px;
+    }
+
+    /* Interactive Sensor-Layer Inspector (5 / 7 Split) */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: clamp(1.5rem, 3vw, 2.5rem);
+      align-items: stretch;
+    }
+
+    .layer-controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .layer-btn {
+      text-align: left;
+      padding: 1.35rem 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .layer-btn:hover {
+      background: var(--bg-surface);
+    }
+
+    .layer-btn.is-active {
+      background: rgba(103, 232, 249, 0.045);
+      border-bottom-color: var(--border-active);
+    }
+
+    .layer-name {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+
+    .layer-btn.is-active .layer-name {
+      color: var(--accent-ice);
+    }
+
+    .layer-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+      line-height: 1.45;
+    }
+
+    .layer-metric {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-align: right;
+      white-space: nowrap;
+      padding-top: 0.2rem;
+    }
+
+    .layer-btn.is-active .layer-metric {
+      color: var(--accent-ice);
+    }
+
+    /* Depth Scrubber */
+    .scrubber-panel {
+      padding: 1.25rem;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .scrubber-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .range-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+    }
+
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-ice);
+      cursor: pointer;
+      border: 2px solid var(--bg-void);
+      box-shadow: 0 0 10px var(--accent-ice-glow);
+    }
+
+    .range-input::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-ice);
+      cursor: pointer;
+      border: 2px solid var(--bg-void);
+    }
+
+    /* Inspector Viewport */
+    .inspector-viewport {
+      position: relative;
+      min-height: 460px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #inspector-canvas {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      display: block;
+    }
+
+    .viewport-hud-top {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      right: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 0.5rem;
+    }
+
+    .hud-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.65rem;
+      background: rgba(3, 3, 5, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+    }
+
+    .hud-pill--accent {
+      border-color: var(--border-active);
+      color: var(--accent-ice);
+    }
+
+    .viewport-hud-bottom {
+      border-top: 1px solid var(--border-hairline);
+      background: rgba(3, 3, 5, 0.85);
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .hud-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hud-stat-value {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      margin-top: 0.2rem;
+    }
+
+    /* Optical Architecture (4 / 8 Sticky Left) */
+    .arch-split {
+      display: grid;
+      grid-template-columns: 4fr 8fr;
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .arch-sticky {
+      position: sticky;
+      top: 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .arch-right {
+      display: flex;
+      flex-direction: column;
+      gap: 3rem;
+    }
+
+    .hardware-figure {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .hardware-photo {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+    }
+
+    .figure-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      flex-wrap: wrap;
+    }
+
+    /* Clean Editorial Spec Prose Grid (No Card Spam, No Kickers) */
+    .optics-prose-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.25rem 2.5rem;
+    }
+
+    .optics-entry {
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .optics-entry h3 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.2rem;
+      color: var(--text-primary);
+    }
+
+    .optics-entry p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Hardware Index Table */
+    .spec-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 680px;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 1.15rem 1.35rem;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 0.92rem;
+    }
+
+    .spec-table th {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .spec-table td.mono-cell {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-primary);
+    }
+
+    .spec-table td.accent-cell {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent-ice);
+    }
+
+    /* Evaluation Access */
+    .eval-grid {
+      display: grid;
+      grid-template-columns: 6fr 6fr;
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: start;
+    }
+
+    .spec-rows {
+      margin-top: 1.25rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      padding-block: 0.9rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .spec-row-key {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .spec-row-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .eval-form {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      padding: clamp(1.5rem, 3.5vw, 2.5rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      padding: 0.8rem 0.95rem;
+      background: var(--bg-void);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      outline: none;
+      border-color: var(--accent-ice);
+    }
+
+    .form-status {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-ice);
+      min-height: 1.2em;
+    }
+
+    /* Footer */
+    .site-footer {
+      position: relative;
+      z-index: 2;
+      padding-block: 3rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    /* Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .inspector-grid,
+      .arch-split,
+      .eval-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .arch-sticky {
+        position: static;
+      }
+
+      .telemetry-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-links,
+      .nav-cta {
+        display: none;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+        flex-shrink: 0;
+      }
+
+      .nav-left {
+        gap: 0.5rem;
+        min-width: 0;
+      }
+
+      .back-link,
+      .back-hub {
+        font-size: 0.62rem;
+        padding: 0.2rem 0.38rem;
+        white-space: nowrap;
+      }
+
+      .brand {
+        font-size: 0.78rem;
+        white-space: nowrap;
+      }
+
+      .optics-prose-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .viewport-hud-bottom {
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      .hero-telemetry {
+        position: relative;
+        margin-top: 2rem;
+      }
+
+      .hero {
+        min-height: auto;
+        padding-top: 84px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <div class="nav-left">
+        <a href="../index.html" class="back-hub" aria-label="Return to all archetypes">← All Archetypes</a>
+        <a href="#top" class="brand-mark">AETHER PERCEPTION</a>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#inspector" class="nav-link">Sensor Stack</a>
+        <a href="#architecture" class="nav-link">Optics</a>
+        <a href="#hardware" class="nav-link">Hardware</a>
+      </nav>
+
+      <a href="#evaluation" class="nav-cta">Request DevKit</a>
+
+      <button class="mobile-toggle" id="mobile-menu-btn" aria-label="Toggle navigation" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
+          <line x1="2" y1="5" x2="16" y2="5" />
+          <line x1="2" y1="13" x2="16" y2="13" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <a href="#inspector" class="nav-link mobile-nav-item">Sensor Stack</a>
+    <a href="#architecture" class="nav-link mobile-nav-item">Optics</a>
+    <a href="#hardware" class="nav-link mobile-nav-item">Hardware</a>
+    <a href="#evaluation" class="nav-cta mobile-nav-item" style="text-align:center;">Request DevKit</a>
+  </div>
+
+  <main id="top">
+    <!-- Hero: 60fps 3D Spatial Point Cloud -->
+    <section class="hero" aria-label="Spatial LiDAR Overview">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <h1 class="t-display">Depth Without<br />Blind Spots.</h1>
+        <p class="t-lead hero-sub">
+          Solid-state 1550 nm FMCW LiDAR and real-time spatial reconstruction for autonomous manipulation, surgical robotics, and unstructured terrain navigation.
+        </p>
+        <div class="hero-actions">
+          <a href="#inspector" class="btn-primary">Inspect Sensor Stack</a>
+          <a href="#hardware" class="btn-secondary">View Optical Specs</a>
+        </div>
+      </div>
+
+      <div class="hero-telemetry">
+        <div class="container telemetry-strip">
+          <div class="telemetry-cell">
+            <span class="t-mono">Wavelength</span>
+            <span class="telemetry-val">1550 nm Eye-Safe</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="t-mono">Depth Precision</span>
+            <span class="telemetry-val">0.18 mm RMS @ 4m</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="t-mono">Point Throughput</span>
+            <span class="telemetry-val">4.2M pts / sec</span>
+          </div>
+          <div class="telemetry-cell">
+            <span class="t-mono">Field Frame Rate</span>
+            <span class="telemetry-val" id="hero-fps">120 Hz Coherent</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Sensor-Layer Inspector -->
+    <section class="chapter" id="inspector">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <h2 class="t-section">Four coherent layers from photon return to semantic occupancy.</h2>
+          <p class="t-lead">
+            Select a perception layer or scrub the Z-plane depth gate to inspect how Aether Core resolves geometry, radial velocity, and occlusion in a single optical pass.
+          </p>
+        </div>
+
+        <div class="inspector-grid">
+          <div class="layer-controls reveal">
+            <div class="layer-list" role="tablist" aria-label="Sensor Layers">
+              <button class="layer-btn is-active" role="tab" aria-selected="true" data-layer="cloud">
+                <div>
+                  <div class="layer-name">Raw Photon Point Cloud</div>
+                  <div class="layer-desc">Coherent 1550 nm returns with sub-millimeter range resolution.</div>
+                </div>
+                <span class="layer-metric">4.2M pts/s</span>
+              </button>
+
+              <button class="layer-btn" role="tab" aria-selected="false" data-layer="mesh">
+                <div>
+                  <div class="layer-name">Poisson Depth Mesh</div>
+                  <div class="layer-desc">On-chip surface normal &amp; specular edge reconstruction.</div>
+                </div>
+                <span class="layer-metric">0.18 mm</span>
+              </button>
+
+              <button class="layer-btn" role="tab" aria-selected="false" data-layer="velocity">
+                <div>
+                  <div class="layer-name">4D Doppler Velocity</div>
+                  <div class="layer-desc">Per-point instantaneous radial velocity without multi-frame lag.</div>
+                </div>
+                <span class="layer-metric">±0.02 m/s</span>
+              </button>
+
+              <button class="layer-btn" role="tab" aria-selected="false" data-layer="voxels">
+                <div>
+                  <div class="layer-name">Semantic Occupancy Voxels</div>
+                  <div class="layer-desc">Collision-ready 2 mm voxel grid for inverse kinematics.</div>
+                </div>
+                <span class="layer-metric">120 Hz</span>
+              </button>
+            </div>
+
+            <div class="scrubber-panel">
+              <div class="scrubber-header">
+                <span class="t-mono">Z-Plane Depth Slice Gate</span>
+                <span class="t-mono" id="z-readout" style="color: var(--accent-ice);">0.40 m – 6.00 m</span>
+              </div>
+              <input
+                type="range"
+                id="z-scrubber"
+                class="range-input"
+                min="15"
+                max="100"
+                value="82"
+                aria-label="Z-Plane depth slice gate"
+              />
+              <div style="display:flex; justify-content:space-between;">
+                <span class="t-mono">Near: 0.40 m</span>
+                <span class="t-mono">Far: 6.00 m</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector-viewport reveal">
+            <div class="viewport-hud-top">
+              <span class="hud-pill hud-pill--accent" id="hud-layer-label">LAYER 01 · RAW POINT CLOUD</span>
+              <span class="hud-pill">MOVE CURSOR TO ORBIT</span>
+            </div>
+            <canvas id="inspector-canvas" aria-label="Interactive 3D sensor layer visualization"></canvas>
+            <div class="viewport-hud-bottom">
+              <div>
+                <div class="hud-stat-label">Active Kernel</div>
+                <div class="hud-stat-value" id="hud-kernel">FMCW Coherent RX</div>
+              </div>
+              <div>
+                <div class="hud-stat-label">Angular Step</div>
+                <div class="hud-stat-value" id="hud-angular">0.015° × 0.015°</div>
+              </div>
+              <div>
+                <div class="hud-stat-label">Latency Budget</div>
+                <div class="hud-stat-value" id="hud-latency">4.1 ms end-to-end</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Optical Architecture -->
+    <section class="chapter" id="architecture">
+      <div class="container">
+        <div class="arch-split">
+          <div class="arch-sticky reveal">
+            <h2 class="t-section">Zero moving parts. Immune to ambient glare.</h2>
+            <p class="t-lead">
+              Conventional time-of-flight sensors fail under direct sunlight, cross-talk, and specular metal. Aether replaces mechanical mirrors with Gen-3 silicon-photonic optical phased arrays.
+            </p>
+          </div>
+
+          <div class="arch-right">
+            <figure class="hardware-figure reveal">
+              <img
+                src="../assets/spatial-lidar.jpg"
+                alt="Matte-black Aether solid-state 1550 nm LiDAR sensor module in studio lighting"
+                class="hardware-photo"
+              />
+              <figcaption class="figure-caption">
+                <span class="t-mono">Aether Solid-State Optical Phased Array Module</span>
+                <span class="t-mono" style="color: var(--accent-ice);">Class 1 Eye-Safe · 1550 nm</span>
+              </figcaption>
+            </figure>
+
+            <div class="optics-prose-grid reveal">
+              <div class="optics-entry">
+                <h3>Linear Frequency Modulation</h3>
+                <p>A continuous-wave 1550 nm carrier sweeps across an 8 GHz optical bandwidth, eliminating pulse ambiguity and multi-sensor interference in dense robotic cells.</p>
+              </div>
+              <div class="optics-entry">
+                <h3>Thermo-Optic Beam Steering</h3>
+                <p>Without MEMS mirrors or spinning drums, solid-state waveguides steer coherent beams across a 120° azimuth at 100G+ shock tolerance.</p>
+              </div>
+              <div class="optics-entry">
+                <h3>Instantaneous Doppler Lock</h3>
+                <p>Coherent beat-frequency separation extracts range and radial velocity simultaneously for every returned voxel in a single dwell.</p>
+              </div>
+              <div class="optics-entry">
+                <h3>Zero-Copy Edge Output</h3>
+                <p>A hardware FFT ASIC streams calibrated point clouds and occupancy grids directly to robot compute over 10GbE or PCIe Gen4.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hardware Lineup -->
+    <section class="chapter" id="hardware">
+      <div class="container">
+        <div class="chapter-header reveal">
+          <h2 class="t-section">Engineered for wrist, chassis, and gantry integration.</h2>
+          <p class="t-lead">
+            Three form factors sharing a unified photonic core and calibrated SDK.
+          </p>
+        </div>
+
+        <div class="spec-table-wrap reveal">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Primary Role</th>
+                <th>Range / Precision</th>
+                <th>Field of View</th>
+                <th>Power / Mass</th>
+                <th>Interface</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="accent-cell">AETHER-S1</td>
+                <td>End-Effector &amp; Dexterous Manipulation</td>
+                <td class="mono-cell">0.15–4.0 m / 0.12 mm</td>
+                <td class="mono-cell">90° × 60°</td>
+                <td class="mono-cell">4.8 W / 115 g</td>
+                <td class="mono-cell">USB4 / CoaXPress</td>
+              </tr>
+              <tr>
+                <td class="accent-cell">AETHER-X4</td>
+                <td>Mobile Robotics &amp; Quadruped Autonomy</td>
+                <td class="mono-cell">0.40–85 m / 0.18 mm</td>
+                <td class="mono-cell">120° × 45°</td>
+                <td class="mono-cell">11.5 W / 340 g</td>
+                <td class="mono-cell">10GbE / GMSL2</td>
+              </tr>
+              <tr>
+                <td class="accent-cell">AETHER-CORE</td>
+                <td>Multi-Sensor Fusion &amp; Voxel Compute</td>
+                <td class="mono-cell">4× Synced Streams</td>
+                <td class="mono-cell">360° Stitched</td>
+                <td class="mono-cell">24 W / 490 g</td>
+                <td class="mono-cell">PCIe Gen4 / ROS2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Evaluation Access -->
+    <section class="chapter" id="evaluation">
+      <div class="container">
+        <div class="eval-grid">
+          <div class="reveal" style="display:flex; flex-direction:column; gap:1.25rem;">
+            <h2 class="t-section">Deploy Aether in your perception loop.</h2>
+            <p class="t-lead">
+              Engineering evaluation kits ship with calibrated intrinsics, a C++20 and Python SDK, and native Isaac Sim and ROS2 Humble bridges.
+            </p>
+            <div class="spec-rows">
+              <div class="spec-row">
+                <span class="spec-row-key">Engineering Labs</span>
+                <span class="spec-row-val">Zurich &amp; San Francisco</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-row-key">Delivery Lead Time</span>
+                <span class="spec-row-val">Q1 Batch Allocation</span>
+              </div>
+            </div>
+          </div>
+
+          <form class="eval-form reveal" id="eval-form" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="org-input">Organization / Lab</label>
+              <input class="field-input" id="org-input" type="text" placeholder="e.g. ETH Autonomous Systems Lab" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="email-input">Engineering Email</label>
+              <input class="field-input" id="email-input" type="email" placeholder="perception@organization.org" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="unit-select">Target Configuration</label>
+              <select class="field-select" id="unit-select">
+                <option value="AETHER-S1">AETHER-S1 (Near-Field Manipulation)</option>
+                <option value="AETHER-X4">AETHER-X4 (Autonomous Mobile)</option>
+                <option value="AETHER-CORE">AETHER-CORE + Dual S1 Kit</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary" style="margin-top:0.5rem;">
+              Request Evaluation Allocation
+            </button>
+            <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div style="display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap;">
+        <span class="brand-mark" style="font-size:0.82rem;">AETHER PERCEPTION</span>
+        <span class="t-mono">© 2026 AETHER PERCEPTION LABS</span>
+      </div>
+      <a href="../index.html" class="back-hub">← All Archetypes</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------------- Mobile Drawer ---------------- */
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const drawer = document.getElementById('mobile-drawer');
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener('click', () => {
+          const open = drawer.classList.toggle('is-open');
+          menuBtn.setAttribute('aria-expanded', String(open));
+          drawer.setAttribute('aria-hidden', String(!open));
+        });
+        drawer.querySelectorAll('.mobile-nav-item').forEach((item) => {
+          item.addEventListener('click', () => {
+            drawer.classList.remove('is-open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+            drawer.setAttribute('aria-hidden', 'true');
+          });
+        });
+      }
+
+      /* ---------------- Scroll Reveal ---------------- */
+      const reveals = document.querySelectorAll('.reveal');
+      if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      /* ---------------- Hero 60fps 3D Point-Cloud Canvas ---------------- */
+      const heroCanvas = document.getElementById('hero-canvas');
+      const heroCtx = heroCanvas.getContext('2d');
+      let heroW = 0;
+      let heroH = 0;
+      let heroDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+      window.addEventListener('pointermove', (e) => {
+        pointer.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+        pointer.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      const COLS = 44;
+      const ROWS = 30;
+      const heroPoints = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          heroPoints.push({
+            u: (c / (COLS - 1) - 0.5) * 2,
+            v: (r / (ROWS - 1) - 0.5) * 2,
+            phase: (c * 0.28) + (r * 0.34)
+          });
+        }
+      }
+
+      function resizeHero() {
+        heroDpr = Math.min(window.devicePixelRatio || 1, 2);
+        heroW = heroCanvas.clientWidth;
+        heroH = heroCanvas.clientHeight;
+        heroCanvas.width = Math.floor(heroW * heroDpr);
+        heroCanvas.height = Math.floor(heroH * heroDpr);
+        heroCtx.setTransform(heroDpr, 0, 0, heroDpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeHero);
+      resizeHero();
+
+      function renderHero(timeMs) {
+        const t = timeMs * 0.00085;
+        pointer.x += (pointer.tx - pointer.x) * 0.06;
+        pointer.y += (pointer.ty - pointer.y) * 0.06;
+
+        heroCtx.clearRect(0, 0, heroW, heroH);
+
+        const fov = Math.min(heroW, heroH) * 0.95;
+        const rotY = pointer.x * 0.28;
+        const rotX = 0.58 + pointer.y * 0.14;
+        const cosY = Math.cos(rotY);
+        const sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX);
+        const sinX = Math.sin(rotX);
+
+        for (let i = 0; i < heroPoints.length; i++) {
+          const p = heroPoints[i];
+          const x0 = p.u * 2.25;
+          const z0 = p.v * 1.85;
+
+          const dist = Math.hypot(p.u - pointer.x * 0.55, p.v - pointer.y * 0.45);
+          const wave = Math.sin(x0 * 2.1 + t * 1.4) * Math.cos(z0 * 2.2 - t) * 0.22;
+          const ripple = Math.exp(-dist * 2.4) * Math.sin(dist * 9.0 - t * 3.2) * 0.18;
+          const y0 = wave + ripple - 0.15;
+
+          const x1 = x0 * cosY - z0 * sinY;
+          const z1 = z0 * cosY + x0 * sinY;
+          const y2 = y0 * cosX - z1 * sinX;
+          const z2 = z1 * cosX + y0 * sinX + 3.2;
+
+          if (z2 <= 0.4) continue;
+          const scale = fov / z2;
+          const sx = heroW * 0.5 + x1 * scale;
+          const sy = heroH * 0.56 + y2 * scale;
+
+          if (sx < -10 || sx > heroW + 10 || sy < -10 || sy > heroH + 10) continue;
+
+          const depthNorm = Math.max(0, Math.min(1, 1 - (z2 - 1.4) / 4.2));
+          const highlight = Math.exp(-dist * 3.0);
+          const radius = 0.8 + depthNorm * 1.65;
+
+          if (highlight > 0.24) {
+            heroCtx.fillStyle = `rgba(103, 232, 249, ${(0.28 + depthNorm * 0.65).toFixed(3)})`;
+          } else {
+            heroCtx.fillStyle = `rgba(228, 228, 231, ${(0.08 + depthNorm * 0.38).toFixed(3)})`;
+          }
+
+          heroCtx.beginPath();
+          heroCtx.arc(sx, sy, radius, 0, Math.PI * 2);
+          heroCtx.fill();
+        }
+      }
+
+      if (prefersReducedMotion) {
+        renderHero(1400);
+      } else {
+        function heroLoop(now) {
+          renderHero(now);
+          requestAnimationFrame(heroLoop);
+        }
+        requestAnimationFrame(heroLoop);
+      }
+
+      /* ---------------- Interactive Sensor-Layer Inspector Canvas ---------------- */
+      const inspCanvas = document.getElementById('inspector-canvas');
+      const inspCtx = inspCanvas.getContext('2d');
+      const layerBtns = document.querySelectorAll('.layer-btn');
+      const zScrubber = document.getElementById('z-scrubber');
+      const zReadout = document.getElementById('z-readout');
+      const hudLabel = document.getElementById('hud-layer-label');
+      const hudKernel = document.getElementById('hud-kernel');
+      const hudAngular = document.getElementById('hud-angular');
+      const hudLatency = document.getElementById('hud-latency');
+
+      const LAYER_META = {
+        cloud: {
+          label: 'LAYER 01 · RAW POINT CLOUD',
+          kernel: 'FMCW Coherent RX',
+          angular: '0.015° × 0.015°',
+          latency: '4.1 ms end-to-end'
+        },
+        mesh: {
+          label: 'LAYER 02 · POISSON DEPTH MESH',
+          kernel: 'Surface Normal GPU',
+          angular: '0.18 mm RMS',
+          latency: '6.4 ms end-to-end'
+        },
+        velocity: {
+          label: 'LAYER 03 · DOPPLER VELOCITY 4D',
+          kernel: 'Beat Frequency Shift',
+          angular: '±0.02 m/s radial',
+          latency: '4.3 ms end-to-end'
+        },
+        voxels: {
+          label: 'LAYER 04 · SEMANTIC VOXEL GRID',
+          kernel: 'Octree Occupancy',
+          angular: '2.0 mm voxel',
+          latency: '8.2 ms end-to-end'
+        }
+      };
+
+      let activeLayer = 'cloud';
+      let zGate = 0.82;
+      let inspW = 0;
+      let inspH = 0;
+      const inspOrbit = { x: 0.25, y: 0.15, tx: 0.25, ty: 0.15 };
+
+      inspCanvas.addEventListener('pointermove', (e) => {
+        const rect = inspCanvas.getBoundingClientRect();
+        inspOrbit.tx = ((e.clientX - rect.left) / rect.width - 0.5) * 1.4;
+        inspOrbit.ty = ((e.clientY - rect.top) / rect.height - 0.5) * 0.8;
+      });
+
+      layerBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          layerBtns.forEach((b) => {
+            b.classList.remove('is-active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('is-active');
+          btn.setAttribute('aria-selected', 'true');
+          activeLayer = btn.dataset.layer;
+          const meta = LAYER_META[activeLayer];
+          hudLabel.textContent = meta.label;
+          hudKernel.textContent = meta.kernel;
+          hudAngular.textContent = meta.angular;
+          hudLatency.textContent = meta.latency;
+          if (prefersReducedMotion) renderInspector(1200);
+        });
+      });
+
+      zScrubber.addEventListener('input', (e) => {
+        zGate = Number(e.target.value) / 100;
+        const farMeters = (0.4 + zGate * 5.6).toFixed(2);
+        zReadout.textContent = `0.40 m – ${farMeters} m`;
+        if (prefersReducedMotion) renderInspector(1200);
+      });
+
+      function resizeInspector() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        inspW = inspCanvas.clientWidth;
+        inspH = inspCanvas.clientHeight;
+        inspCanvas.width = Math.floor(inspW * dpr);
+        inspCanvas.height = Math.floor(inspH * dpr);
+        inspCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeInspector);
+      resizeInspector();
+
+      const I_COLS = 26;
+      const I_ROWS = 20;
+      const inspNodes = [];
+      for (let r = 0; r < I_ROWS; r++) {
+        for (let c = 0; c < I_COLS; c++) {
+          const u = (c / (I_COLS - 1) - 0.5) * 2;
+          const v = (r / (I_ROWS - 1) - 0.5) * 2;
+          const dome = Math.exp(-(u * u + v * v) * 2.2) * 0.72;
+          inspNodes.push({ u, v, dome, r, c });
+        }
+      }
+
+      function projectNode(x, y, z, cosY, sinY, cosX, sinX, fov) {
+        const x1 = x * cosY - z * sinY;
+        const z1 = z * cosY + x * sinY;
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = z1 * cosX + y * sinX + 3.1;
+        if (z2 <= 0.3) return null;
+        const s = fov / z2;
+        return {
+          sx: inspW * 0.5 + x1 * s,
+          sy: inspH * 0.54 + y2 * s,
+          z: z2
+        };
+      }
+
+      function renderInspector(timeMs) {
+        const t = timeMs * 0.0012;
+        inspOrbit.x += (inspOrbit.tx - inspOrbit.x) * 0.08;
+        inspOrbit.y += (inspOrbit.ty - inspOrbit.y) * 0.08;
+
+        inspCtx.clearRect(0, 0, inspW, inspH);
+
+        inspCtx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+        inspCtx.lineWidth = 1;
+        inspCtx.beginPath();
+        inspCtx.moveTo(inspW * 0.5, 0);
+        inspCtx.lineTo(inspW * 0.5, inspH);
+        inspCtx.moveTo(0, inspH * 0.54);
+        inspCtx.lineTo(inspW, inspH * 0.54);
+        inspCtx.stroke();
+
+        const fov = Math.min(inspW, inspH) * 0.92;
+        const cosY = Math.cos(inspOrbit.x);
+        const sinY = Math.sin(inspOrbit.x);
+        const cosX = Math.cos(0.55 + inspOrbit.y * 0.5);
+        const sinX = Math.sin(0.55 + inspOrbit.y * 0.5);
+
+        const projected = new Array(inspNodes.length);
+        const maxZThreshold = 1.65 + zGate * 2.55;
+
+        for (let i = 0; i < inspNodes.length; i++) {
+          const n = inspNodes[i];
+          const ripple = Math.sin(n.u * 3.2 + t) * Math.cos(n.v * 2.8 - t) * 0.11;
+          const x = n.u * 1.45;
+          const z = n.v * 1.25;
+          const y = -(n.dome + ripple) * 0.85 + 0.25;
+          const p = projectNode(x, y, z, cosY, sinY, cosX, sinX, fov);
+          projected[i] = p && p.z <= maxZThreshold ? p : null;
+        }
+
+        if (activeLayer === 'mesh') {
+          inspCtx.strokeStyle = 'rgba(103, 232, 249, 0.28)';
+          inspCtx.lineWidth = 0.85;
+          for (let r = 0; r < I_ROWS; r++) {
+            for (let c = 0; c < I_COLS; c++) {
+              const idx = r * I_COLS + c;
+              const p = projected[idx];
+              if (!p) continue;
+              if (c + 1 < I_COLS && projected[idx + 1]) {
+                inspCtx.beginPath();
+                inspCtx.moveTo(p.sx, p.sy);
+                inspCtx.lineTo(projected[idx + 1].sx, projected[idx + 1].sy);
+                inspCtx.stroke();
+              }
+              if (r + 1 < I_ROWS && projected[idx + I_COLS]) {
+                inspCtx.beginPath();
+                inspCtx.moveTo(p.sx, p.sy);
+                inspCtx.lineTo(projected[idx + I_COLS].sx, projected[idx + I_COLS].sy);
+                inspCtx.stroke();
+              }
+            }
+          }
+        }
+
+        for (let i = 0; i < inspNodes.length; i++) {
+          const p = projected[i];
+          if (!p) continue;
+          const n = inspNodes[i];
+          const depthAlpha = Math.max(0.12, Math.min(0.95, 1 - (p.z - 1.8) / 2.6));
+
+          if (activeLayer === 'voxels') {
+            const size = 3.5 + n.dome * 4.5;
+            inspCtx.fillStyle = n.dome > 0.22
+              ? `rgba(103, 232, 249, ${(depthAlpha * 0.55).toFixed(3)})`
+              : `rgba(228, 228, 231, ${(depthAlpha * 0.25).toFixed(3)})`;
+            inspCtx.fillRect(p.sx - size * 0.5, p.sy - size * 0.5, size, size);
+          } else if (activeLayer === 'velocity') {
+            const vx = Math.cos(n.u * 2.5 + t) * 11;
+            const vy = Math.sin(n.v * 2.5 - t) * 11;
+            inspCtx.strokeStyle = `rgba(103, 232, 249, ${(depthAlpha * 0.72).toFixed(3)})`;
+            inspCtx.lineWidth = 1.1;
+            inspCtx.beginPath();
+            inspCtx.moveTo(p.sx, p.sy);
+            inspCtx.lineTo(p.sx + vx, p.sy + vy);
+            inspCtx.stroke();
+            inspCtx.fillStyle = '#E4E4E7';
+            inspCtx.fillRect(p.sx - 1, p.sy - 1, 2, 2);
+          } else {
+            inspCtx.fillStyle = n.dome > 0.26
+              ? `rgba(103, 232, 249, ${(depthAlpha * 0.9).toFixed(3)})`
+              : `rgba(228, 228, 231, ${(depthAlpha * 0.65).toFixed(3)})`;
+            inspCtx.beginPath();
+            inspCtx.arc(p.sx, p.sy, activeLayer === 'mesh' ? 1.2 : 1.75, 0, Math.PI * 2);
+            inspCtx.fill();
+          }
+        }
+      }
+
+      if (prefersReducedMotion) {
+        renderInspector(1200);
+      } else {
+        function inspLoop(now) {
+          renderInspector(now);
+          requestAnimationFrame(inspLoop);
+        }
+        requestAnimationFrame(inspLoop);
+      }
+
+      /* ---------------- Evaluation Form ---------------- */
+      const evalForm = document.getElementById('eval-form');
+      const formStatus = document.getElementById('form-status');
+      evalForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const org = document.getElementById('org-input').value.trim();
+        const email = document.getElementById('email-input').value.trim();
+        const unit = document.getElementById('unit-select').value;
+
+        if (!org || !email || !email.includes('@')) {
+          formStatus.textContent = 'Please provide a valid organization and engineering email.';
+          return;
+        }
+        formStatus.textContent = `Confirmed: ${unit} allocation logged for ${org}.`;
+        evalForm.reset();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBITAL // K1 — Deterministic Edge Telemetry &amp; Audio-Rate DSP Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      /* 60% Primary Canvas */
+      --bg-canvas: #09090b;
+
+      /* 30% Elevated Surfaces */
+      --bg-surface: #111216;
+      --bg-surface-2: #16181e;
+
+      /* Hairline Borders */
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+
+      /* 10% Accent */
+      --accent: #f59e0b;
+      --accent-dim: rgba(245, 158, 11, 0.12);
+
+      /* Typography */
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+
+      --section-pad: clamp(4.5rem, 9vw, 8rem);
+      --container-max: 1280px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    :focus-visible {
+      outline: 1px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+    }
+
+    /* Typography Hierarchy */
+    .t-mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .t-display {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4.25rem);
+      font-weight: 600;
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+    }
+
+    .t-section {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3vw, 2.6rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      color: var(--text-primary);
+    }
+
+    .t-subhead {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .t-lead {
+      font-size: clamp(1rem, 1.25vw, 1.125rem);
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 54ch;
+    }
+
+    .t-body {
+      font-size: 0.95rem;
+      line-height: 1.68;
+      color: var(--text-secondary);
+    }
+
+    /* Header / Nav */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 1rem;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      min-width: 0;
+    }
+
+    .back-hub {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      padding: 0.32rem 0.6rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      transition: border-color 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .back-hub:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      color: var(--text-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      transition: color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .cmd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.36rem 0.65rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      transition: border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .cmd-trigger:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.1rem 0.35rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      line-height: 1.2;
+      color: var(--text-primary);
+      background: var(--bg-canvas);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.2rem;
+      background: var(--accent);
+      color: #09090b;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      transition: filter 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.15rem;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface-2);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 1rem 1.25rem 1.25rem;
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-drawer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .mobile-drawer-links a {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      padding-block: 0.25rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding-top: clamp(3rem, 6vw, 5.5rem);
+      padding-bottom: var(--section-pad);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(2.25rem, 5vw, 4rem);
+      align-items: center;
+    }
+
+    .hero-meta {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-title {
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-lead {
+      margin-bottom: 2rem;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.75rem;
+    }
+
+    .hero-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .hero-kpi {
+      padding-top: 1.1rem;
+      padding-right: 1rem;
+    }
+
+    .hero-kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.2rem;
+    }
+
+    .hero-kpi-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Studio Hardware Frame */
+    .hardware-figure {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .hardware-photo-wrap {
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-hairline);
+      background: #070709;
+    }
+
+    .hardware-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hardware-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.8rem 1.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .hardware-caption strong {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Sections */
+    .section {
+      padding-block: var(--section-pad);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 2rem;
+      margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+      flex-wrap: wrap;
+    }
+
+    .section-header-left {
+      max-width: 600px;
+    }
+
+    /* Interactive DSP Mode Switcher & Calm Canvas */
+    .dsp-console {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .dsp-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1.15rem;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface-2);
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      padding: 0.36rem 0.7rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .mode-tab.active {
+      color: var(--accent);
+      background: var(--accent-dim);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .dsp-status {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .freeze-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.34rem 0.7rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      transition: border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .freeze-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .freeze-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .scope-viewport {
+      position: relative;
+      height: 300px;
+      background: #08080a;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    #dspCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .scope-overlay-meta {
+      position: absolute;
+      top: 0.75rem;
+      left: 1rem;
+      right: 1rem;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .dsp-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      padding: 1rem 1.15rem;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    input[type="range"].precision-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: #27272a;
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="range"].precision-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--accent);
+      border: 1px solid #09090b;
+      cursor: pointer;
+    }
+
+    input[type="range"].precision-slider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--accent);
+      border: 1px solid #09090b;
+      cursor: pointer;
+    }
+
+    .dsp-telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--bg-surface-2);
+    }
+
+    .tele-cell {
+      padding: 0.85rem 1.15rem;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .tele-cell:last-child {
+      border-right: none;
+    }
+
+    .tele-k {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.2rem;
+    }
+
+    .tele-v {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* Architecture Split (Editorial Prose + Host SDK) */
+    .arch-split {
+      display: grid;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .prose-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2.25rem;
+    }
+
+    .prose-block {
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .prose-block:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .prose-block h3 {
+      margin-bottom: 0.65rem;
+    }
+
+    .prose-meta {
+      margin-top: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--accent);
+    }
+
+    /* SDK Code Panel */
+    .sdk-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .code-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface-2);
+      gap: 0.5rem;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .code-tab {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+
+    .code-tab.active {
+      color: var(--text-primary);
+      background: var(--bg-canvas);
+      border-color: var(--border-hairline);
+    }
+
+    .copy-btn {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      padding: 0.28rem 0.6rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+    }
+
+    .copy-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    pre.code-block {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.68;
+      color: #d4d4d8;
+      background: #08080a;
+      padding: 1.25rem;
+      overflow-x: auto;
+    }
+
+    .tok-k { color: #f59e0b; }
+    .tok-t { color: #38bdf8; }
+    .tok-s { color: #10b981; }
+    .tok-c { color: #71717a; }
+
+    /* Specifications Table */
+    .spec-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 0.95rem 1rem 0.95rem 0;
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: baseline;
+    }
+
+    .spec-table th {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      width: 22%;
+    }
+
+    .spec-table td.spec-k {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      width: 34%;
+    }
+
+    .spec-table td.spec-v {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      text-align: right;
+      padding-right: 0;
+    }
+
+    /* Closing Hardware Allocation Band */
+    .cta-band {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: center;
+    }
+
+    .allocation-box {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .alloc-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .alloc-row:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0.25rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding-block: 2.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Command Palette Modal */
+    .cmd-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 5, 7, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14vh 1rem 1rem;
+    }
+
+    .cmd-backdrop.open {
+      display: flex;
+    }
+
+    .cmd-modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .cmd-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .cmd-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .cmd-list {
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 0.45rem;
+    }
+
+    .cmd-item {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-align: left;
+    }
+
+    .cmd-item:hover,
+    .cmd-item.selected {
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+    }
+
+    .cmd-item-tag {
+      font-size: 0.66rem;
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 120;
+      padding: 0.6rem 0.9rem;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-primary);
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .arch-split,
+      .cta-band {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links,
+      .nav-actions .btn-primary {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .dsp-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .dsp-telemetry-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tele-cell:nth-child(2) {
+        border-right: none;
+      }
+
+      .tele-cell:nth-child(1),
+      .tele-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .spec-table th {
+        display: none;
+      }
+
+      .spec-table td.spec-k {
+        width: 55%;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .hero-kpi-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-kpi {
+        padding-bottom: 0.85rem;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .hero-kpi:last-child {
+        border-bottom: none;
+      }
+
+      .back-hub span.back-label {
+        display: none;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .toast {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <div class="nav-left">
+        <a href="../index.html" class="back-hub" aria-label="Back to All Archetypes">
+          <span aria-hidden="true">←</span>
+          <span class="back-label">All Archetypes</span>
+        </a>
+        <a href="#" class="brand-mark">ORBITAL // K1</a>
+      </div>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#dsp">DSP Console</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#specs">Specifications</a>
+        <a href="#allocation">Allocation</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="cmd-trigger" id="openCmdBtn" aria-label="Open command palette">
+          <span>Command</span>
+          <span class="kbd">⌘K</span>
+        </button>
+        <a href="#allocation" class="btn-primary">Batch 04 · $890</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M2 5H16M2 9H16M2 13H16" stroke="#F4F4F5" stroke-width="1.4" stroke-linecap="square" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-links">
+        <a href="#dsp">DSP Console</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#specs">Specifications</a>
+        <a href="#allocation">Batch 04 Allocation</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero: Asymmetric Split + Studio Hardware Photography -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-meta">HW-REV 2.4 · FPGA + DUAL-CORE DSP · 96.000 kHz</p>
+
+          <h1 class="t-display hero-title">
+            Sub-millisecond telemetry at audio rate.
+          </h1>
+
+          <p class="t-lead hero-lead">
+            ORBITAL // K1 is a fanless edge acquisition instrument. Four balanced 24-bit channels stream directly into a deterministic ring buffer with zero OS jitter.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#dsp" class="btn-primary">Inspect DSP Console</a>
+            <a href="#specs" class="btn-ghost">Bench Specifications</a>
+          </div>
+
+          <div class="hero-kpi-strip">
+            <div class="hero-kpi">
+              <div class="hero-kpi-val">10.4 µs</div>
+              <div class="hero-kpi-label">Loop Latency</div>
+            </div>
+            <div class="hero-kpi">
+              <div class="hero-kpi-val">96 kHz</div>
+              <div class="hero-kpi-label">Sync Sample</div>
+            </div>
+            <div class="hero-kpi">
+              <div class="hero-kpi-val">-118 dBFS</div>
+              <div class="hero-kpi-label">Noise Floor</div>
+            </div>
+          </div>
+        </div>
+
+        <figure class="hardware-figure">
+          <div class="hardware-photo-wrap">
+            <img
+              src="../assets/dark-hardware.jpg"
+              alt="ORBITAL K1 matte-black anodized aluminum DSP hardware unit with amber status indicator"
+              class="hardware-photo"
+              loading="eager"
+            />
+          </div>
+          <figcaption class="hardware-caption">
+            <span><strong>ORBITAL // K1</strong> · Anodized 6061-T6 Chassis</span>
+            <span>184 × 112 × 34 mm · 680 g</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Section 1: Interactive DSP Mode Switcher & Calm Canvas -->
+    <section class="section" id="dsp">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-left">
+            <h2 class="t-section">Real-time signal verification.</h2>
+          </div>
+          <p class="t-lead">
+            Switch between DSP processing stages to inspect phase response, harmonic floor, and master clock lock.
+          </p>
+        </div>
+
+        <div class="dsp-console" aria-label="DSP Mode Switcher and Waveform Console">
+          <div class="dsp-topbar">
+            <div class="mode-tabs" role="tablist" aria-label="DSP Modes">
+              <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="bypass">01 BYPASS</button>
+              <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="spectral">02 SPECTRAL</button>
+              <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="dynamics">03 DYNAMICS</button>
+              <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="clock">04 CLOCK</button>
+            </div>
+            <div class="dsp-status">
+              <span id="scopeStatusLabel">DMA STREAM · 96.000 kHz</span>
+              <button type="button" class="freeze-btn" id="freezeBtn" aria-pressed="false">HOLD</button>
+            </div>
+          </div>
+
+          <div class="scope-viewport">
+            <canvas id="dspCanvas"></canvas>
+            <div class="scope-overlay-meta">
+              <span id="overlayLeft">CH1: AMBER · REF: SLATE</span>
+              <span id="overlayRight">DIV: 2.0 ms / 24-BIT</span>
+            </div>
+          </div>
+
+          <div class="dsp-controls">
+            <div class="control-group">
+              <div class="control-head">
+                <label for="gainSlider">INPUT GAIN</label>
+                <span id="gainReadout" class="t-mono">+2.5 dB</span>
+              </div>
+              <input id="gainSlider" class="precision-slider" type="range" min="20" max="140" value="85" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="freqSlider">CARRIER FREQ</label>
+                <span id="freqReadout" class="t-mono">4.77 kHz</span>
+              </div>
+              <input id="freqSlider" class="precision-slider" type="range" min="1" max="12" step="0.5" value="4.5" />
+            </div>
+          </div>
+
+          <div class="dsp-telemetry-bar">
+            <div class="tele-cell">
+              <div class="tele-k">RMS LEVEL</div>
+              <div class="tele-v" id="teleRms">-6.2 dBFS</div>
+            </div>
+            <div class="tele-cell">
+              <div class="tele-k">PEAK</div>
+              <div class="tele-v" id="telePeak">-1.8 dBFS</div>
+            </div>
+            <div class="tele-cell">
+              <div class="tele-k">THD+N</div>
+              <div class="tele-v" id="teleThd">0.0008%</div>
+            </div>
+            <div class="tele-cell">
+              <div class="tele-k">CLK JITTER</div>
+              <div class="tele-v" id="teleJitter">14 ps</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Architecture & Deterministic Host SDK -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-left">
+            <h2 class="t-section">Every stage locked to a single master clock.</h2>
+          </div>
+          <p class="t-lead">
+            No kernel thread scheduling in the signal path. Analog samples cross into lock-free ring memory via hardware DMA.
+          </p>
+        </div>
+
+        <div class="arch-split">
+          <div class="prose-stack">
+            <div class="prose-block">
+              <h3 class="t-subhead">Zero-Jitter DMA Signal Path</h3>
+              <p class="t-body">
+                Four simultaneous 24-bit SAR ADCs sample balanced ±10 V inputs into an Artix FPGA timing fabric. Samples traverse onboard FIR/FFT stages and land directly in host-mapped ring buffers over USB4 or 10GbE SFP+ without kernel copy overhead.
+              </p>
+              <p class="prose-meta">4× SAR ADC → FPGA Fabric → Lock-Free DSP → Zero-Copy Host (10.4 µs)</p>
+            </div>
+
+            <div class="prose-block">
+              <h3 class="t-subhead">TCXO Master Clock &amp; Passive Thermal Envelope</h3>
+              <p class="t-body">
+                An oven-compensated crystal oscillator holds phase drift within ±0.02 ppm across multi-unit daisy chains via IEEE 1588 PTPv2 and BNC Word Clock I/O. The bead-blasted 6061-T6 chassis dissipates 4.2 W silently with zero moving parts.
+              </p>
+              <p class="prose-meta">±0.02 ppm Stability · 0.00% Frame Drops (72h Burn-In) · 4.2 W Passive TDP</p>
+            </div>
+          </div>
+
+          <div class="sdk-panel">
+            <div class="code-tabs">
+              <div class="tab-group" role="tablist" aria-label="SDK Language">
+                <button type="button" class="code-tab active" data-lang="rust">Rust</button>
+                <button type="button" class="code-tab" data-lang="c23">C23</button>
+                <button type="button" class="code-tab" data-lang="cli">CLI</button>
+              </div>
+              <button type="button" class="copy-btn" id="copyCodeBtn">COPY</button>
+            </div>
+
+            <pre class="code-block" id="sdkCodeBlock"><span class="tok-k">use</span> orbital_k1::{<span class="tok-t">Device</span>, <span class="tok-t">Rate</span>};
+
+<span class="tok-k">let mut</span> k1 = <span class="tok-t">Device</span>::open(<span class="tok-s">"k1://0"</span>)?;
+k1.configure(<span class="tok-t">Rate</span>::Hz96000, <span class="tok-t">64</span>)?;
+
+<span class="tok-k">for</span> frame <span class="tok-k">in</span> k1.dma_ring() {
+  <span class="tok-c">// Guaranteed 10.4µs window</span>
+  dsp.process_block(frame.ch1());
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Technical Specifications Table -->
+    <section class="section" id="specs">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header-left">
+            <h2 class="t-section">Verified bench measurements.</h2>
+          </div>
+          <span class="t-mono" style="font-size: 0.74rem; color: var(--text-muted);">TESTED AT 23°C AMBIENT · REVISION 2.4</span>
+        </div>
+
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <tbody>
+              <tr>
+                <th scope="rowgroup" rowspan="4">Analog Front-End</th>
+                <td class="spec-k">Input Channels</td>
+                <td class="spec-v">4× Balanced TRS / BNC (±10 V / +24 dBu)</td>
+              </tr>
+              <tr>
+                <td class="spec-k">Resolution &amp; Sample Rate</td>
+                <td class="spec-v">24-bit / 48–192 kHz</td>
+              </tr>
+              <tr>
+                <td class="spec-k">Dynamic Range (A-weighted)</td>
+                <td class="spec-v">121 dB</td>
+              </tr>
+              <tr>
+                <td class="spec-k">THD+N @ 1 kHz</td>
+                <td class="spec-v">0.0008% (-102 dB)</td>
+              </tr>
+
+              <tr>
+                <th scope="rowgroup" rowspan="4">DSP &amp; Timing</th>
+                <td class="spec-k">Round-Trip Latency</td>
+                <td class="spec-v">10.4 µs @ 96 kHz</td>
+              </tr>
+              <tr>
+                <td class="spec-k">Clock Jitter (RMS)</td>
+                <td class="spec-v">14 ps (10 Hz–1 MHz)</td>
+              </tr>
+              <tr>
+                <td class="spec-k">Onboard Compute</td>
+                <td class="spec-v">Dual Cortex-M7 + Artix FPGA</td>
+              </tr>
+              <tr>
+                <td class="spec-k">External Synchronization</td>
+                <td class="spec-v">IEEE 1588 PTPv2 / BNC Word Clock</td>
+              </tr>
+
+              <tr>
+                <th scope="rowgroup" rowspan="4">Host &amp; Power</th>
+                <td class="spec-k">Data Interfaces</td>
+                <td class="spec-v">USB4 / 10GbE SFP+</td>
+              </tr>
+              <tr>
+                <td class="spec-k">Power Delivery</td>
+                <td class="spec-v">USB-C PD 15 W (4.2 W Typical)</td>
+              </tr>
+              <tr>
+                <td class="spec-k">Operating Systems</td>
+                <td class="spec-v">Linux RT / macOS / Windows</td>
+              </tr>
+              <tr>
+                <td class="spec-k">Driver Architecture</td>
+                <td class="spec-v">Class-Compliant + DMA Ring</td>
+              </tr>
+
+              <tr>
+                <th scope="rowgroup" rowspan="4">Enclosure</th>
+                <td class="spec-k">Material</td>
+                <td class="spec-v">Bead-Blasted 6061-T6 Aluminum</td>
+              </tr>
+              <tr>
+                <td class="spec-k">Dimensions</td>
+                <td class="spec-v">184 × 112 × 34 mm</td>
+              </tr>
+              <tr>
+                <td class="spec-k">Weight</td>
+                <td class="spec-v">680 g</td>
+              </tr>
+              <tr>
+                <td class="spec-k">Thermal Management</td>
+                <td class="spec-v">Passive Chassis Heatsink (Fanless)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Hardware Allocation -->
+    <section class="section" id="allocation">
+      <div class="container cta-band">
+        <div>
+          <h2 class="t-section" style="margin-bottom: 1rem;">Ready for bench &amp; field deployment.</h2>
+          <p class="t-lead">
+            Each K1 unit ships calibrated with a serialized bench report, braided USB-C host cable, and lifetime firmware updates.
+          </p>
+        </div>
+
+        <div class="allocation-box">
+          <div class="alloc-row">
+            <span style="color: var(--text-muted);">UNIT MODEL</span>
+            <span>ORBITAL // K1 (REV 2.4)</span>
+          </div>
+          <div class="alloc-row">
+            <span style="color: var(--text-muted);">UNIT PRICE</span>
+            <span style="color: var(--accent);">$890 USD</span>
+          </div>
+          <div class="alloc-row">
+            <span style="color: var(--text-muted);">DISPATCH WINDOW</span>
+            <span>14 BUSINESS DAYS</span>
+          </div>
+          <button type="button" class="btn-primary" id="reserveBtn" style="width: 100%; margin-top: 0.25rem;">
+            Request Batch 04 Allocation
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>ORBITAL // K1 — Deterministic Edge Telemetry &amp; Audio-Rate DSP</div>
+      <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;">
+        <span>Shortcut: <span class="kbd">⌘K</span> or <span class="kbd">K</span></span>
+        <a href="../index.html" style="color: var(--text-secondary);">← All Archetypes</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Command Palette Modal -->
+  <div class="cmd-backdrop" id="cmdBackdrop" role="dialog" aria-modal="true" aria-labelledby="cmdInput">
+    <div class="cmd-modal">
+      <div class="cmd-input-wrap">
+        <span class="t-mono" style="color: var(--accent); font-size: 0.85rem;">&gt;</span>
+        <input type="text" class="cmd-input" id="cmdInput" placeholder="Switch DSP mode or jump to section..." autocomplete="off" />
+        <span class="kbd">ESC</span>
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // 1. Mobile Navigation Drawer
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+      mobileMenuBtn.addEventListener("click", () => {
+        const isOpen = mobileDrawer.classList.toggle("open");
+        mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+      mobileDrawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileDrawer.classList.remove("open");
+          mobileMenuBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      // 2. SDK Code Switcher & Copy
+      const sdkSnippets = {
+        rust: `<span class="tok-k">use</span> orbital_k1::{<span class="tok-t">Device</span>, <span class="tok-t">Rate</span>};\n\n<span class="tok-k">let mut</span> k1 = <span class="tok-t">Device</span>::open(<span class="tok-s">"k1://0"</span>)?;\nk1.configure(<span class="tok-t">Rate</span>::Hz96000, <span class="tok-t">64</span>)?;\n\n<span class="tok-k">for</span> frame <span class="tok-k">in</span> k1.dma_ring() {\n  <span class="tok-c">// Guaranteed 10.4µs window</span>\n  dsp.process_block(frame.ch1());\n}`,
+        c23: `<span class="tok-k">#include</span> <span class="tok-s">&lt;orbital_k1.h&gt;</span>\n\n<span class="tok-t">k1_dev_t</span> *dev = k1_open(<span class="tok-s">"k1://0"</span>);\nk1_set_rate(dev, K1_96KHZ, <span class="tok-t">64</span>);\n\n<span class="tok-k">while</span> (k1_poll_dma(dev, &amp;blk)) {\n  fir_filter_f32(blk.ch1, blk.len);\n}`,
+        cli: `<span class="tok-c"># Stream 4ch 96kHz telemetry to stdout</span>\n$ k1ctl capture --rate 96000 --ch 1..4 \\\n  --sync ptpv2 --format f32le | \\\n  k1-analyze --fft 4096 --window hann`
+      };
+      const codeBlock = document.getElementById("sdkCodeBlock");
+      document.querySelectorAll(".code-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".code-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          codeBlock.innerHTML = sdkSnippets[tab.dataset.lang];
+        });
+      });
+
+      const toastEl = document.getElementById("toast");
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+
+      document.getElementById("copyCodeBtn").addEventListener("click", () => {
+        const text = codeBlock.innerText;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        showToast("SDK snippet copied to clipboard");
+      });
+
+      document.getElementById("reserveBtn").addEventListener("click", () => {
+        showToast("Batch 04 allocation inquiry logged · K1-REV2.4");
+      });
+
+      // 3. Calm DSP Mode Switcher & Canvas Waveform
+      const canvas = document.getElementById("dspCanvas");
+      const ctx = canvas.getContext("2d");
+      const gainSlider = document.getElementById("gainSlider");
+      const freqSlider = document.getElementById("freqSlider");
+      const gainReadout = document.getElementById("gainReadout");
+      const freqReadout = document.getElementById("freqReadout");
+      const freezeBtn = document.getElementById("freezeBtn");
+      const scopeStatusLabel = document.getElementById("scopeStatusLabel");
+      const overlayLeft = document.getElementById("overlayLeft");
+      const overlayRight = document.getElementById("overlayRight");
+
+      const teleRms = document.getElementById("teleRms");
+      const telePeak = document.getElementById("telePeak");
+      const teleThd = document.getElementById("teleThd");
+      const teleJitter = document.getElementById("teleJitter");
+
+      let currentMode = "bypass";
+      let isFrozen = false;
+      let phase = 0;
+
+      const modeConfig = {
+        bypass: {
+          label: "DMA STREAM · 96.000 kHz",
+          left: "CH1: AMBER · REF: SLATE",
+          right: "DIV: 2.0 ms / 24-BIT",
+          rms: "-6.2 dBFS",
+          peak: "-1.8 dBFS",
+          thd: "0.0008%",
+          jitter: "14 ps"
+        },
+        spectral: {
+          label: "4096-PT FFT · HANN WINDOW",
+          left: "SPECTRUM 20 Hz – 48 kHz",
+          right: "FLOOR: -118 dBFS",
+          rms: "-8.9 dBFS",
+          peak: "-2.1 dBFS",
+          thd: "0.0007%",
+          jitter: "12 ps"
+        },
+        dynamics: {
+          label: "96 kHz DYNAMICS ENVELOPE",
+          left: "ENVELOPE + GAIN REDUCTION",
+          right: "DIV: 0.5 ms / 24-BIT",
+          rms: "-3.4 dBFS",
+          peak: "-0.2 dBFS",
+          thd: "0.0005%",
+          jitter: "11 ps"
+        },
+        clock: {
+          label: "IEEE 1588 PTPv2 · TCXO LOCK",
+          left: "PHASE ERROR vs MASTER",
+          right: "LOCK: ±0.02 ppm",
+          rms: "-14.1 dBFS",
+          peak: "-9.0 dBFS",
+          thd: "0.0002%",
+          jitter: "8 ps"
+        }
+      };
+
+      function setMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll(".mode-tab").forEach((tab) => {
+          const active = tab.dataset.mode === mode;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", String(active));
+        });
+        const cfg = modeConfig[mode];
+        if (!isFrozen) scopeStatusLabel.textContent = cfg.label;
+        overlayLeft.textContent = cfg.left;
+        overlayRight.textContent = cfg.right;
+        teleRms.textContent = cfg.rms;
+        telePeak.textContent = cfg.peak;
+        teleThd.textContent = cfg.thd;
+        teleJitter.textContent = cfg.jitter;
+        if (isFrozen || reducedMotion) drawFrame();
+      }
+
+      document.querySelectorAll(".mode-tab").forEach((tab) => {
+        tab.addEventListener("click", () => setMode(tab.dataset.mode));
+      });
+
+      function updateSliders() {
+        const gVal = Number(gainSlider.value);
+        const fVal = Number(freqSlider.value);
+        const db = ((gVal - 60) / 10).toFixed(1);
+        gainReadout.textContent = `${Number(db) >= 0 ? "+" : ""}${db} dB`;
+        freqReadout.textContent = `${(fVal * 1.06).toFixed(2)} kHz`;
+        if (isFrozen || reducedMotion) drawFrame();
+      }
+
+      gainSlider.addEventListener("input", updateSliders);
+      freqSlider.addEventListener("input", updateSliders);
+
+      function toggleFreeze() {
+        isFrozen = !isFrozen;
+        freezeBtn.setAttribute("aria-pressed", String(isFrozen));
+        freezeBtn.textContent = isFrozen ? "RUN" : "HOLD";
+        scopeStatusLabel.textContent = isFrozen ? "HOLD · BUFFER FROZEN" : modeConfig[currentMode].label;
+      }
+
+      freezeBtn.addEventListener("click", toggleFreeze);
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawFrame() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (w <= 0 || h <= 0) return;
+
+        ctx.fillStyle = "#08080a";
+        ctx.fillRect(0, 0, w, h);
+
+        // Single calm zero-axis hairline
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.stroke();
+
+        const gain = Number(gainSlider.value) / 100;
+        const freq = Number(freqSlider.value);
+        const midY = h * 0.52;
+        const amp = h * 0.28 * gain;
+
+        if (currentMode === "spectral") {
+          const bars = 48;
+          const barW = (w - 32) / bars;
+          for (let i = 0; i < bars; i++) {
+            const norm = i / bars;
+            const peakCenter = Math.min(0.85, freq / 14);
+            const dist = Math.abs(norm - peakCenter);
+            const harmonic = Math.exp(-dist * 18) * 0.85 + Math.exp(-Math.abs(norm - peakCenter * 1.8) * 24) * 0.32;
+            const subtle = 0.06 + 0.03 * Math.sin(phase * 0.8 + i * 0.7);
+            const mag = Math.min(0.9, (harmonic + subtle) * gain);
+            const bh = mag * (h - 64);
+            const x = 16 + i * barW;
+            const y = h - 20 - bh;
+            ctx.fillStyle = i === Math.round(peakCenter * bars) ? "#F59E0B" : "rgba(245, 158, 11, 0.42)";
+            ctx.fillRect(x, y, Math.max(2, barW - 4), bh);
+          }
+          return;
+        }
+
+        // Reference trace (muted slate)
+        ctx.beginPath();
+        ctx.strokeStyle = "rgba(161, 161, 170, 0.28)";
+        ctx.lineWidth = 1.25;
+        for (let x = 0; x <= w; x += 2) {
+          const t = (x / w) * Math.PI * 2 * (freq * 0.65);
+          const yOff = Math.sin(t - phase * 0.5) * (amp * (currentMode === "clock" ? 0.3 : 0.5));
+          const y = midY + yOff;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Primary trace (amber)
+        ctx.beginPath();
+        ctx.strokeStyle = "#F59E0B";
+        ctx.lineWidth = 1.75;
+        for (let x = 0; x <= w; x += 2) {
+          const nx = x / w;
+          const t = nx * Math.PI * 2 * freq;
+          let yOff = 0;
+          if (currentMode === "bypass") {
+            yOff = Math.sin(t + phase) * amp * 0.72;
+          } else if (currentMode === "dynamics") {
+            const env = Math.sin(nx * Math.PI);
+            yOff = (Math.sin(t * 1.6 + phase * 0.9) * 0.68 + Math.cos(t * 2.8 - phase * 0.7) * 0.32) * amp * env;
+          } else if (currentMode === "clock") {
+            const step = Math.tanh(Math.sin(t * 0.5 + phase * 0.4) * 6);
+            yOff = step * amp * 0.46;
+          }
+          const y = midY + yOff;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      function tick() {
+        if (!isFrozen && !reducedMotion) {
+          phase += 0.025;
+          drawFrame();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        drawFrame();
+      });
+      resizeCanvas();
+      updateSliders();
+      drawFrame();
+      if (!reducedMotion) {
+        requestAnimationFrame(tick);
+      }
+
+      // 4. Command Palette (Cmd+K / Ctrl+K / K)
+      const cmdBackdrop = document.getElementById("cmdBackdrop");
+      const cmdInput = document.getElementById("cmdInput");
+      const cmdList = document.getElementById("cmdList");
+
+      const commands = [
+        { label: "Mode 01 · Bypass (Direct DMA)", tag: "DSP", action: () => setMode("bypass") },
+        { label: "Mode 02 · Spectral (4096-pt FFT)", tag: "DSP", action: () => setMode("spectral") },
+        { label: "Mode 03 · Dynamics (96 kHz Envelope)", tag: "DSP", action: () => setMode("dynamics") },
+        { label: "Mode 04 · Clock (IEEE 1588 PTPv2)", tag: "DSP", action: () => setMode("clock") },
+        { label: "Toggle Waveform Hold / Run", tag: "SCOPE", action: () => toggleFreeze() },
+        { label: "Jump to DSP Console", tag: "NAV", action: () => location.hash = "#dsp" },
+        { label: "Jump to Architecture", tag: "NAV", action: () => location.hash = "#architecture" },
+        { label: "Jump to Specifications", tag: "NAV", action: () => location.hash = "#specs" },
+        { label: "Jump to Batch 04 Allocation", tag: "NAV", action: () => location.hash = "#allocation" }
+      ];
+
+      function renderCommands(filter = "") {
+        const q = filter.trim().toLowerCase();
+        const filtered = commands.filter((c) => c.label.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q));
+        cmdList.innerHTML = "";
+        filtered.forEach((cmd, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cmd-item" + (idx === 0 ? " selected" : "");
+          btn.innerHTML = `<span>${cmd.label}</span><span class="cmd-item-tag">${cmd.tag}</span>`;
+          btn.addEventListener("click", () => {
+            cmd.action();
+            closeCmd();
+          });
+          cmdList.appendChild(btn);
+        });
+      }
+
+      function openCmd() {
+        cmdBackdrop.classList.add("open");
+        cmdInput.value = "";
+        renderCommands();
+        cmdInput.focus();
+      }
+
+      function closeCmd() {
+        cmdBackdrop.classList.remove("open");
+      }
+
+      document.getElementById("openCmdBtn").addEventListener("click", openCmd);
+
+      cmdBackdrop.addEventListener("click", (e) => {
+        if (e.target === cmdBackdrop) closeCmd();
+      });
+
+      cmdInput.addEventListener("input", () => renderCommands(cmdInput.value));
+
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) || "";
+        const inInput = tag === "INPUT" || tag === "TEXTAREA";
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          cmdBackdrop.classList.contains("open") ? closeCmd() : openCmd();
+          return;
+        }
+        if (!inInput && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          openCmd();
+          return;
+        }
+        if (e.key === "Escape" && cmdBackdrop.classList.contains("open")) {
+          closeCmd();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
